@@ -31,3 +31,15 @@ This living document logs every major engineering decision, the alternatives con
 - **Status:** Accepted
 - **Decision:** Evaluate all hazard alerts deterministically against `config/thresholds.yaml` before invoking Groq (`llama-3.3-70b-versatile` primary, `llama-3.1-8b-instant` failover, deterministic template fallback).
 - **Rationale:** LLMs can hallucinate thresholds or fail due to API rate limits. Separating safety decisions (code) from natural-language phrasing (LLM + fallback) guarantees 100% alert recall and zero silent failures.
+
+## ADR-005: Calibrated Rain Probability via Binary Classifier + Tiered Imputation
+- **Date:** 2026-12-24
+- **Status:** Accepted
+- **Decision:** Derive `is_raining = (precipitation_mm >= 0.1)` from historical observations to train a calibrated probability classifier for `rain_probability_pct` (0–100%), rather than relying on Open-Meteo's archive endpoint (which omits forecast probability). Use tiered imputation: 1–3h linear/log-scale/circular interpolation, 4–24h same-hour-yesterday, >24h left as NaN and dropped in training.
+- **Rationale:** Log-scale interpolation on `aqi` and `pm2_5` prevents linear smoothing of acute smog spikes; circular `(sin, cos)` interpolation prevents 358°–2° wind gaps from interpolating through 180° (South); tracking per-target `*_was_imputed` flags guarantees we never train models on synthetic targets.
+
+## ADR-006: AQICN Staleness Gate (6-Hour Window)
+- **Date:** 2026-12-24
+- **Status:** Accepted
+- **Decision:** Validate every AQICN ground-station reading against a 6-hour staleness threshold before allowing it as an AQI fallback.
+- **Rationale:** Real-world Karachi AQICN station feeds intermittently lag by 12–48 hours. Recording stale readings as diagnostic telemetry without fusing them into the target column prevents silent drift and corrupted labels.
