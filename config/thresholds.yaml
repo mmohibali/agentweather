@@ -1,0 +1,52 @@
+# Deterministic hazard thresholds across all 6 forecasted metrics.
+# Sources: US EPA AQI scale, WMO heat/wind advisories, WHO UV index scale.
+hazards:
+  aqi:
+    unit: "US AQI"
+    advisory: 101      # Unhealthy for Sensitive Groups
+    warning: 151       # Unhealthy
+    emergency: 201     # Very Unhealthy / Hazardous
+  temperature_c:
+    unit: "°C"
+    high_advisory: 36.0
+    high_warning: 40.0
+    high_emergency: 44.0
+    low_advisory: 5.0
+    low_warning: 0.0
+  precipitation_mm:
+    unit: "mm/h"
+    advisory: 5.0      # Moderate rain
+    warning: 15.0      # Heavy rain / localized flooding risk
+    emergency: 30.0    # Severe downpour
+  rain_probability_pct:
+    unit: "%"
+    advisory: 70.0
+    warning: 90.0
+  humidity_pct:
+    unit: "%"
+    high_advisory: 80.0
+    high_warning: 90.0
+    low_advisory: 20.0
+  uv_index:
+    unit: "UV Index"
+    advisory: 6.0      # High
+    warning: 8.0       # Very High
+    emergency: 11.0    # Extreme
+  wind_speed_kmh:
+    unit: "km/h"
+    advisory: 35.0     # Strong breeze
+    warning: 55.0      # Gale-force gusts
+    emergency: 75.0    # Storm-force winds
+
+pipeline:
+  forecast_horizon_hours: 24
+  backfill_days: 730   # 2 full years of hourly history (~17,520 rows per city)
+  imputation:
+    short_gap_max_hours: 3
+    medium_gap_max_hours: 24
+    drop_above_hours: 24
+  drift:
+    psi_warning: 0.15
+    psi_critical: 0.25
+    ks_pvalue_alpha: 0.01
+    model_mae_ratio_trigger: 1.25  # Trigger retrain if rolling MAE exceeds 1.25x validation MAE
