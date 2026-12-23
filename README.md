@@ -6,7 +6,7 @@ Built on an end-to-end serverless ML stack (**Hopsworks Feature Store & Model Re
 
 ## Architecture Roadmap
 - [x] Package scaffold, dependency manifest, and environment template
-- [ ] Multi-city configuration, deterministic hazard thresholds, and Architecture Decision Records
+- [x] Multi-city configuration, deterministic hazard thresholds, and Architecture Decision Records
 - [ ] Multi-source ingestion (Open-Meteo, OpenWeather, AQICN), UTC alignment, and tiered imputation
 - [ ] Leak-free feature engineering and 2-year Hopsworks Feature Store backfill
 - [ ] Exploratory Data Analysis and synthetic peak-preservation imputation audit
