@@ -1,0 +1,29 @@
+# Environments & Secrets (NEVER commit .env)
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Python caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+
+# Local data & model artifacts (stored in Hopsworks, not Git)
+data/raw/
+data/processed/
+artifacts/*.pkl
+artifacts/*.pt
+artifacts/*.joblib
+*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
