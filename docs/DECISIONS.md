@@ -1,0 +1,33 @@
+# AgentWeather — Architecture Decision Records (ADRs)
+
+This living document logs every major engineering decision, the alternatives considered, and the rationale behind each choice.
+
+---
+
+## ADR-001: Multi-City Roster (Karachi, Lahore, London)
+- **Date:** 2026-12-23
+- **Status:** Accepted
+- **Decision:** Forecast three config-driven cities (`karachi`, `lahore`, `london`) inside one Hopsworks project using a composite primary key `(city, timestamp)`.
+- **Rationale:**
+  - **Karachi** (coastal arid) tests sea-breeze wind shifts, humidity cycles, and dust-driven AQI.
+  - **Lahore** (inland continental) naturally triggers real high-AQI smog and extreme heat alerts, stress-testing the Alert and Drift agents on real events rather than synthetic fixtures alone.
+  - **London** (temperate maritime) has frequent rainfall, forcing our Precipitation and Rain Probability models to learn real signal instead of trivially predicting `0 mm` on dry days.
+  - Config-driven YAML (`config/cities.yaml`) allows adding new cities without code edits.
+
+## ADR-002: Zero-Skew Multi-Source Data Strategy
+- **Date:** 2026-12-23
+- **Status:** Accepted
+- **Decision:** Use **Open-Meteo** (Weather + Air Quality APIs) as the canonical primary source for both 2-year historical backfill and live hourly ingestion; use **OpenWeather** as an automatic weather failover and cross-check; use **AQICN** as a staleness-checked ground-station AQI cross-check.
+- **Rationale:** Free tiers of OpenWeather and AQICN do not offer multi-year hourly history. Training purely on Open-Meteo while serving a fused average of three sources introduces training/serving offset skew that triggers false data drift. Keeping Open-Meteo canonical while logging cross-source deltas preserves zero skew and full source redundancy.
+
+## ADR-003: Vector Decomposition of Wind Direction + Full 24h Curve
+- **Date:** 2026-12-23
+- **Status:** Accepted
+- **Decision:** Decompose wind speed $s$ and direction $\theta$ into meteorological vector components $(u, v) = (-s\sin\theta, -s\cos\theta)$ for modeling, reconstructing degrees via `atan2` at inference. Forecast both the exact $t+24\text{h}$ benchmark target and the full $t+1\text{h}\dots t+24\text{h}$ curve.
+- **Rationale:** Raw degrees treat $359^\circ$ and $1^\circ$ as $358^\circ$ apart instead of $2^\circ$, destroying RMSE/MAE on circular wrap-around. Predicting the hourly curve in addition to the required 24h-ahead point gives operational value on the dashboard without compromising the strict 24h evaluation benchmark.
+
+## ADR-004: Deterministic Safety Rules + Strict Structured LLM Outputs
+- **Date:** 2026-12-23
+- **Status:** Accepted
+- **Decision:** Evaluate all hazard alerts deterministically against `config/thresholds.yaml` before invoking Groq (`llama-3.3-70b-versatile` primary, `llama-3.1-8b-instant` failover, deterministic template fallback).
+- **Rationale:** LLMs can hallucinate thresholds or fail due to API rate limits. Separating safety decisions (code) from natural-language phrasing (LLM + fallback) guarantees 100% alert recall and zero silent failures.

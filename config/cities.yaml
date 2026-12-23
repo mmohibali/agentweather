@@ -1,0 +1,30 @@
+cities:
+  karachi:
+    display_name: "Karachi"
+    country: "Pakistan"
+    role: "primary_local"
+    latitude: 24.8607
+    longitude: 67.0011
+    timezone: "Asia/Karachi"
+    aqicn_query: "karachi"
+    climate_notes: "Coastal arid; sea-breeze wind shifts, high humidity, dust-driven AQI."
+
+  lahore:
+    display_name: "Lahore"
+    country: "Pakistan"
+    role: "secondary_local"
+    latitude: 31.5204
+    longitude: 74.3587
+    timezone: "Asia/Karachi"
+    aqicn_query: "lahore"
+    climate_notes: "Inland continental; severe winter smog/AQI spikes and summer heatwaves."
+
+  london:
+    display_name: "London"
+    country: "United Kingdom"
+    role: "foreign_contrast"
+    latitude: 51.5072
+    longitude: -0.1276
+    timezone: "Europe/London"
+    aqicn_query: "london"
+    climate_notes: "Temperate maritime; frequent precipitation and frontal wind systems."
