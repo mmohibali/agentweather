@@ -48,3 +48,28 @@ Timestamped record of unit tests, live API audits, backfill statistics, model be
 
 - **Hourly Ingestion Dry Run (`scripts/hourly_ingest.py`):** Upserted **144 rows** (trailing 48h × 3 cities) into `raw_observations` and `weather_features`; total wall-clock runtime ~6 minutes (comfortably within GitHub Actions hourly schedule).
 
+---
+
+## 3. Exploratory Data Analysis & Synthetic Imputation Audit
+- **Timestamp (PKT):** 2026-12-25 04:02 PKT
+- **Branch:** `analysis/eda-imputation-audit`
+- **Unit Test Suite:** `pytest -v` — **12 / 12 passed, 0 warnings** (12.65s)
+- **Artifacts Generated:** `artifacts/eda/eda_summary.json`, `imputation_audit.json`, and 5 dark-theme charts.
+
+### 24h Predictability Ranking (Mean 24h Autocorrelation Across 3 Cities)
+1. **Precipitation (`precipitation_mm`):** `ACF(24h) = 0.056` *(Hardest — episodic, 85.9–92.8% zero hours)*
+2. **Wind Speed (`wind_speed_kmh`):** `ACF(24h) = 0.464` *(Karachi sea breeze `0.693` vs. Lahore `0.358`, London `0.341`)*
+3. **US AQI (`aqi`):** `ACF(24h) = 0.729` *(Lahore exceeds advisory 87.53% of hours; max 500.0)*
+4. **Humidity (`humidity_pct`):** `ACF(24h) = 0.848`
+5. **UV Index (`uv_index`):** `ACF(24h) = 0.951`
+6. **Temperature (`temperature_c`):** `ACF(24h) = 0.953` *(Strongest diurnal persistence)*
+
+### Diurnal-Balanced Synthetic Imputation Audit (Stride-35 Gap Masking, 48 Short / 192 Medium Points)
+
+| City | AQI 2h MAE | AQI 2h Peak Ratio | AQI 8h MAE | AQI 8h Peak Ratio | UV 2h MAE | UV 8h MAE | Wind 8h Peak Ratio |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Karachi** | 0.625 | **1.000** | 12.052 | 0.783 | 0.315 | 0.133 | **0.982** |
+| **Lahore** | 0.831 | **1.000** | 20.161 | 1.105 | 0.177 | 0.118 | 0.704 |
+| **London** | 0.309 | **0.997** | 11.026 | 1.002 | 0.073 | 0.059 | 0.648 |
+
+- **Empirical Takeaway:** Log-scale 2h interpolation preserves AQI peaks with virtually zero attenuation (`0.997–1.000`). Same-hour-yesterday outperforms linear chord interpolation on midday UV arcs due to solar concavity, while lower 8h peak ratios on London/Lahore wind (`0.648–0.704`) confirm the necessity of excluding imputed targets during training.
