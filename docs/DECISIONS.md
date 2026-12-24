@@ -43,3 +43,24 @@ This living document logs every major engineering decision, the alternatives con
 - **Status:** Accepted
 - **Decision:** Validate every AQICN ground-station reading against a 6-hour staleness threshold before allowing it as an AQI fallback.
 - **Rationale:** Real-world Karachi AQICN station feeds intermittently lag by 12–48 hours. Recording stale readings as diagnostic telemetry without fusing them into the target column prevents silent drift and corrupted labels.
+
+## ADR-007: Live Smoke-Test Validation of Multi-Source Staleness Gate
+- **Date:** 2026-12-24
+- **Status:** Verified
+- **Observation:** Live smoke test on 2026-12-23 20:00 UTC captured:
+  - **Lahore:** Open-Meteo AQI 283.0 (severe winter smog, 91% humidity, 0.5 km/h wind) vs. AQICN AQI 34.0 (`stale=True`).
+  - **Karachi:** Open-Meteo AQI 123.0 and wind 356.0° vs. AQICN AQI 161.0 (`stale=True`), OWM delta `-1.24°C`.
+  - **London:** Open-Meteo AQI 42.0 vs. AQICN AQI 61.0 (`stale=False`), OWM delta `+0.04°C`.
+- **Impact:** Confirmed that our staleness gate prevented a catastrophic ~250-point AQI under-report in Lahore and validated circular $(u, v)$ wind handling near North ($356^\circ$).
+
+## ADR-008: Stateless 8-Day Live Ingestion & Offline Feature Groups
+- **Date:** 2026-12-24
+- **Status:** Accepted
+- **Decision:** Store all five Hopsworks Feature Groups (`raw_observations`, `weather_features`, `forecast_ledger`, `agent_call_logs`, `drift_logs`) with `online_enabled=False` and composite primary key `(city, timestamp_epoch)`. Fetch `past_days=8` during hourly live runs and upsert the trailing 48 hours.
+- **Rationale:** Offline Parquet/Iceberg Feature Groups avoid RonDB free-tier row-size limits on 70+ feature columns and long LLM prompt/report strings. Fetching an 8-day sliding window keeps the hourly runner 100% stateless while populating 168-hour lags cleanly, and upserting the trailing 48 hours automatically back-fills realized 24h targets as time advances.
+
+## ADR-009: Hopsworks 5.2.5 Client Pinning & HUDI Offline Table Format
+- **Date:** 2026-12-25
+- **Status:** Accepted
+- **Issue Encountered:** Initial Hopsworks 5.3.1 client failed against the EU-West Serverless backend (5.2.5) with `FeatureStoreException: Cannot use time_travel_format='DELTA': delta library is not installed`.
+- **Fix & Rationale:** Pinned `hopsworks[python]>=5.2.0,<5.3.0` in `requirements.txt` for backend parity and explicitly configured `time_travel_format="HUDI"` on all Feature Groups. Both the 52,620-row historical backfill and 144-row hourly upsert materialized cleanly (`SUCCEEDED`).
