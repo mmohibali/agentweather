@@ -7,8 +7,8 @@ Built on an end-to-end serverless ML stack (**Hopsworks Feature Store & Model Re
 ## Architecture Roadmap
 - [x] Package scaffold, dependency manifest, and environment template
 - [x] Multi-city configuration, deterministic hazard thresholds, and Architecture Decision Records
-- [ ] Multi-source ingestion (Open-Meteo, OpenWeather, AQICN), UTC alignment, and tiered imputation
-- [ ] Leak-free feature engineering and 2-year Hopsworks Feature Store backfill
+- [x] Multi-source ingestion (Open-Meteo, OpenWeather, AQICN), UTC alignment, and tiered imputation
+- [x] Leak-free feature engineering and 2-year Hopsworks Feature Store backfill
 - [ ] Exploratory Data Analysis and synthetic peak-preservation imputation audit
 - [ ] Multi-family training suite (SARIMAX, Ridge, Random Forest, LightGBM, PyTorch LSTM) + SHAP/LIME
 - [ ] 4-Agent LangGraph orchestration (Forecast, Alert, Drift, Weather Report)
