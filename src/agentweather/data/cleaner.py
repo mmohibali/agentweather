@@ -276,7 +276,7 @@ def evaluate_imputation_quality(
     columns: list[str] | None = None,
     seed: int = 42,
 ) -> pd.DataFrame:
-    """Hide known values (2h short gaps, 8h medium gaps, and AQI spikes) to audit imputer accuracy."""
+    """Hide known values across all 24 diurnal hours (2h short & 8h medium gaps) to audit imputer accuracy."""
     rng = np.random.default_rng(seed)
     eval_cols = columns or ["aqi", "temperature_c", "humidity_pct", "wind_speed_kmh", "uv_index"]
     work = clean_df.sort_values("timestamp").reset_index(drop=True).copy()
@@ -287,10 +287,11 @@ def evaluate_imputation_quality(
     records: list[dict[str, Any]] = []
     for gap_label, gap_len in [("short_2h", 2), ("medium_8h", 8)]:
         masked = work.copy()
-        candidate_starts = np.arange(30, len(work) - gap_len - 5, 24)
-        chosen_starts = rng.choice(
-            candidate_starts, size=min(15, len(candidate_starts)), replace=False
-        )
+        # Stride 35 is coprime to 24 (covers all diurnal hours evenly) and > 24 + gap_len
+        # so masked gaps never overlap each other or a neighbor's t-24 reference.
+        candidate_starts = np.arange(30, len(work) - gap_len - 5, 35)
+        n_choose = min(24, len(candidate_starts))
+        chosen_starts = rng.choice(candidate_starts, size=n_choose, replace=False)
         mask_idx = np.concatenate([np.arange(s, s + gap_len) for s in chosen_starts])
 
         for col in eval_cols:
@@ -311,12 +312,14 @@ def evaluate_imputation_quality(
             mae = float(np.mean(np.abs(err)))
             rmse = float(np.sqrt(np.mean(err**2)))
 
-            # Peak preservation check (top 15% of masked ground-truth values)
-            peak_thresh = float(np.quantile(truth[valid], 0.85))
-            peak_mask = valid & (truth >= peak_thresh) & (truth > 0)
-            peak_ratio = (
-                float((pred[peak_mask] / truth[peak_mask]).mean()) if peak_mask.any() else np.nan
-            )
+            # Peak preservation check (top 15% of non-zero masked ground-truth values)
+            pos_valid = valid & (truth > 0)
+            if pos_valid.any():
+                peak_thresh = float(np.quantile(truth[pos_valid], 0.85))
+                peak_mask = pos_valid & (truth >= peak_thresh)
+                peak_ratio = float((pred[peak_mask] / truth[peak_mask]).mean()) if peak_mask.any() else np.nan
+            else:
+                peak_ratio = np.nan
 
             records.append(
                 {
