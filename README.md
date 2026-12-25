@@ -11,7 +11,7 @@ Built on an end-to-end serverless ML stack (**Hopsworks Feature Store & Model Re
 - [x] Leak-free feature engineering and 2-year Hopsworks Feature Store backfill
 - [x] Exploratory Data Analysis and synthetic peak-preservation imputation audit
 - [x] Multi-family training suite (SARIMAX, Ridge, Random Forest, LightGBM, PyTorch LSTM) + SHAP/LIME
-- [ ] 4-Agent LangGraph orchestration (Forecast, Alert, Drift, Weather Report)
+- [x] 4-Agent LangGraph orchestration (Forecast, Alert, Drift, Weather Report)
 - [ ] Automated hourly ingestion and daily/drift-triggered GitHub Actions pipelines
 - [ ] Live Streamlit broadcast dashboard
 - [ ] Technical evaluation report (`REPORT.md`)

@@ -73,3 +73,12 @@ This living document logs every major engineering decision, the alternatives con
   - No single family dominated across all climates and physical regimes: LightGBM, Ridge/Logistic, Random Forest, and PyTorch LSTM each won championships across the 27 city-metric targets, beating 24h persistence on 27/27 validation targets and 26/27 test targets.
   - Upweighted `BCEWithLogitsLoss(pos_weight)` gave PyTorch LSTM top test ROC-AUC on rain occurrence (Karachi 0.8864, London 0.5907) at the cost of probability calibration (higher Brier/RMSE), validating our selection of calibrated Random Forest/Logistic champions for `rain_probability_pct`.
   - Linear models on London (`Europe/London`) split opposing weights across nearly collinear `hour_utc_sin` and `hour_local_sin` in winter, whereas tree SHAP explanations remained sparse and directly interpretable.
+
+  ## ADR-011: LangGraph 4-Agent Orchestration, Groq Model Migration & Seasonal Laplace PSI
+- **Date:** 2026-12-25
+- **Status:** Accepted & Verified
+- **Decisions:**
+  1. **LangGraph Orchestration:** Wired `Forecast -> Alert -> Drift -> Report` inside a typed `StateGraph` persisting `forecast_ledger`, `agent_call_logs`, and `drift_logs` to Hopsworks and `artifacts/agents/latest_run.json` locally.
+  2. **Groq Model Migration & Failover:** Migrated `GROQ_PRIMARY_MODEL` / `GROQ_FALLBACK_MODEL` from deprecated `llama-3.3-70b-versatile` / `llama-3.1-8b-instant` (which returned HTTP 404 on developer tier) to `openai/gpt-oss-120b` -> `openai/gpt-oss-20b` (`reasoning_effort="low"`), backed by deterministic rule-based alert and briefing templates.
+  3. **Seasonally Matched, Laplace-Smoothed PSI:** Initial full-history drift checks flagged false-positive `CRITICAL_DRIFT` (PSI 3.7–6.1) by comparing late-December weather to annual summer+winter distributions. Matching against circular day-of-year ±30d history (~2,732 winter hours) with Laplace bin smoothing eliminated seasonal false positives while retaining sensitivity to real synoptic anomalies (such as London's 1000.1 hPa Atlantic storm system).
+  4. **Explicit UTC Date Formatting:** Replaced raw ISO timestamps in LLM prompts with `'DD Mon YYYY, HH:MM UTC'` after QA caught the LLM misreading `T19:00:00` as calendar day `19 Dec`.
