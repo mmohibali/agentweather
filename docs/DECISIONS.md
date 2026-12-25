@@ -64,3 +64,12 @@ This living document logs every major engineering decision, the alternatives con
 - **Status:** Accepted
 - **Issue Encountered:** Initial Hopsworks 5.3.1 client failed against the EU-West Serverless backend (5.2.5) with `FeatureStoreException: Cannot use time_travel_format='DELTA': delta library is not installed`.
 - **Fix & Rationale:** Pinned `hopsworks[python]>=5.2.0,<5.3.0` in `requirements.txt` for backend parity and explicitly configured `time_travel_format="HUDI"` on all Feature Groups. Both the 52,620-row historical backfill and 144-row hourly upsert materialized cleanly (`SUCCEEDED`).
+
+## ADR-010: Multi-Family Tournament, Champion/Challenger Gate & Dual Explainability
+- **Date:** 2026-12-25
+- **Status:** Accepted & Verified
+- **Decision:** Benchmark five distinct model families (`SARIMAX(1,0,0)x(1,0,0,24)`, `RidgeCV`/`LogisticRegression`, `RandomForest`, `LightGBM` with validation early stopping, and a 2-layer `PyTorch LSTM`) against a 24h persistence baseline on a strict chronological 70/15/15 split, excluding imputed targets (`target_*_was_imputed == True`). Promote a city bundle to Hopsworks Model Registry only when mean validation skill improves over the incumbent version (`keep_original_files=True`). Generate both SHAP and LIME explanations per city-metric pair.
+- **Empirical Rationale:**
+  - No single family dominated across all climates and physical regimes: LightGBM, Ridge/Logistic, Random Forest, and PyTorch LSTM each won championships across the 27 city-metric targets, beating 24h persistence on 27/27 validation targets and 26/27 test targets.
+  - Upweighted `BCEWithLogitsLoss(pos_weight)` gave PyTorch LSTM top test ROC-AUC on rain occurrence (Karachi 0.8864, London 0.5907) at the cost of probability calibration (higher Brier/RMSE), validating our selection of calibrated Random Forest/Logistic champions for `rain_probability_pct`.
+  - Linear models on London (`Europe/London`) split opposing weights across nearly collinear `hour_utc_sin` and `hour_local_sin` in winter, whereas tree SHAP explanations remained sparse and directly interpretable.

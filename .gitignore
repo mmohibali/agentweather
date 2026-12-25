@@ -14,12 +14,12 @@ __pycache__/
 dist/
 build/
 
-# Local data & model artifacts (stored in Hopsworks, not Git)
+# Local data & model binary weights (stored in Hopsworks Model Registry, not Git)
 data/raw/
 data/processed/
-artifacts/*.pkl
-artifacts/*.pt
-artifacts/*.joblib
+**/*.pkl
+**/*.pt
+**/*.joblib
 *.log
 
 # OS / IDE
