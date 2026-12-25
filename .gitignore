@@ -21,6 +21,7 @@ data/processed/
 **/*.pt
 **/*.joblib
 *.log
+artifacts/models/*/metrics_report.json
 
 # OS / IDE
 .DS_Store
