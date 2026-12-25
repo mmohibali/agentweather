@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import Any, Sequence
 
 import hopsworks
 import pandas as pd
@@ -11,12 +11,17 @@ from agentweather.config import Settings
 logger = logging.getLogger(__name__)
 
 
-def _normalize_for_hopsworks(df: pd.DataFrame) -> pd.DataFrame:
-    """Normalize column names, timestamps, and nullable dtypes for Hopsworks offline storage."""
+def _normalize_for_hopsworks(
+    df: pd.DataFrame,
+    datetime_cols: Sequence[str] = (),
+) -> pd.DataFrame:
+    """Normalize column names, UTC timestamps, and nullable dtypes for Hopsworks offline storage."""
     out = df.copy()
     out.columns = [c.lower() for c in out.columns]
+    dt_targets = {c.lower() for c in datetime_cols}
+
     for col in out.columns:
-        if pd.api.types.is_datetime64_any_dtype(out[col]):
+        if col in dt_targets or pd.api.types.is_datetime64_any_dtype(out[col]):
             out[col] = pd.to_datetime(out[col], utc=True)
         elif pd.api.types.is_bool_dtype(out[col]):
             out[col] = out[col].astype(bool)
@@ -89,7 +94,7 @@ class HopsworksStore:
         )
 
     def upsert_raw_observations(self, df: pd.DataFrame, wait: bool = True) -> None:
-        clean = _normalize_for_hopsworks(df)
+        clean = _normalize_for_hopsworks(df, datetime_cols=("timestamp",))
         if "timestamp_epoch" not in clean.columns:
             clean["timestamp_epoch"] = (clean["timestamp"].astype("int64") // 10**9).astype("int64")
         fg = self._get_or_create_fg(
@@ -102,7 +107,7 @@ class HopsworksStore:
         logger.info("Upserted %d rows into '%s'.", len(clean), self.RAW_FG)
 
     def upsert_features(self, df: pd.DataFrame, wait: bool = True) -> None:
-        clean = _normalize_for_hopsworks(df)
+        clean = _normalize_for_hopsworks(df, datetime_cols=("timestamp",))
         fg = self._get_or_create_fg(
             name=self.FEATURES_FG,
             primary_key=["city", "timestamp_epoch"],
@@ -121,7 +126,9 @@ class HopsworksStore:
         return df.sort_values(["city", "timestamp"]).reset_index(drop=True)
 
     def append_forecast_ledger(self, df: pd.DataFrame, wait: bool = True) -> None:
-        clean = _normalize_for_hopsworks(df)
+        clean = _normalize_for_hopsworks(
+            df, datetime_cols=("forecast_made_at", "origin_timestamp", "target_timestamp")
+        )
         fg = self._get_or_create_fg(
             name=self.FORECAST_LEDGER_FG,
             primary_key=["forecast_id"],
@@ -132,7 +139,7 @@ class HopsworksStore:
         logger.info("Logged %d rows into '%s'.", len(clean), self.FORECAST_LEDGER_FG)
 
     def append_agent_call_logs(self, df: pd.DataFrame, wait: bool = True) -> None:
-        clean = _normalize_for_hopsworks(df)
+        clean = _normalize_for_hopsworks(df, datetime_cols=("timestamp",))
         fg = self._get_or_create_fg(
             name=self.AGENT_LOGS_FG,
             primary_key=["call_id"],
@@ -143,7 +150,7 @@ class HopsworksStore:
         logger.info("Logged %d rows into '%s'.", len(clean), self.AGENT_LOGS_FG)
 
     def append_drift_logs(self, df: pd.DataFrame, wait: bool = True) -> None:
-        clean = _normalize_for_hopsworks(df)
+        clean = _normalize_for_hopsworks(df, datetime_cols=("timestamp",))
         fg = self._get_or_create_fg(
             name=self.DRIFT_LOGS_FG,
             primary_key=["event_id"],

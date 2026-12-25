@@ -1,0 +1,275 @@
+from __future__ import annotations
+
+import uuid
+from datetime import datetime, timezone
+from typing import Any
+
+import numpy as np
+import pandas as pd
+from scipy.stats import ks_2samp
+
+MONITORED_FEATURES = [
+    "aqi",
+    "temperature_c",
+    "humidity_pct",
+    "wind_speed_kmh",
+    "surface_pressure_hpa",
+]
+
+
+def compute_psi(reference: np.ndarray, recent: np.ndarray, bins: int = 10) -> float:
+    """Laplace-smoothed Population Stability Index (PSI) using reference quantile edges."""
+    ref = np.asarray(reference, dtype=float)
+    rec = np.asarray(recent, dtype=float)
+    ref = ref[np.isfinite(ref)]
+    rec = rec[np.isfinite(rec)]
+    if len(ref) < 20 or len(rec) < 10:
+        return 0.0
+
+    quantiles = np.linspace(0.0, 1.0, bins + 1)
+    edges = np.unique(np.quantile(ref, quantiles))
+    if len(edges) < 3:
+        return 0.0
+    edges[0] = -np.inf
+    edges[-1] = np.inf
+
+    ref_counts, _ = np.histogram(ref, bins=edges)
+    rec_counts, _ = np.histogram(rec, bins=edges)
+
+    # Laplace smoothing prevents empty deciles on 168h autocorrelated weather windows from exploding log(p/q)
+    n_bins = len(ref_counts)
+    ref_pct = (ref_counts + 1.0) / (len(ref) + n_bins)
+    rec_pct = (rec_counts + 1.0) / (len(rec) + n_bins)
+    psi = float(np.sum((rec_pct - ref_pct) * np.log(rec_pct / ref_pct)))
+    return round(max(0.0, psi), 4)
+
+
+def _select_seasonal_reference(
+    ref_df: pd.DataFrame,
+    recent_df: pd.DataFrame,
+    window_days: int = 30,
+    min_rows: int = 200,
+) -> tuple[pd.DataFrame, str]:
+    """Match reference rows to the same calendar season (circular DOY +/- window_days) to avoid seasonal false drift."""
+    ref_ts = pd.to_datetime(ref_df["timestamp"], utc=True)
+    rec_ts = pd.to_datetime(recent_df["timestamp"], utc=True)
+
+    ref_doy = ref_ts.dt.dayofyear.to_numpy(dtype=float)
+    target_doy = float(rec_ts.dt.dayofyear.iloc[-1])
+
+    diff = np.abs(ref_doy - target_doy)
+    circ_dist = np.minimum(diff, 365.25 - diff)
+    seasonal_mask = circ_dist <= float(window_days)
+
+    if int(seasonal_mask.sum()) >= min_rows:
+        return ref_df.loc[seasonal_mask].copy(), f"seasonal_doy_pm{window_days}d"
+    return ref_df, "full_history"
+
+
+def evaluate_city_data_drift(
+    city_df: pd.DataFrame,
+    recent_hours: int = 168,
+    psi_warn: float = 0.20,
+    psi_critical: float = 0.35,
+    ks_alpha: float = 0.01,
+    seasonal_window_days: int = 30,
+) -> dict[str, Any]:
+    """Compare trailing live window against a seasonally matched historical baseline via PSI & KS test."""
+    df = city_df.sort_values("timestamp").reset_index(drop=True)
+    if len(df) < recent_hours + 200:
+        return {
+            "status": "INSUFFICIENT_HISTORY",
+            "reference_mode": "none",
+            "reference_rows": 0,
+            "drifted_features": [],
+            "max_psi": 0.0,
+            "feature_checks": {},
+        }
+
+    recent_df = df.tail(recent_hours)
+    raw_ref_df = df.iloc[:-recent_hours]
+    ref_df, ref_mode = _select_seasonal_reference(
+        raw_ref_df, recent_df, window_days=seasonal_window_days, min_rows=200
+    )
+
+    feature_checks: dict[str, Any] = {}
+    drifted: list[str] = []
+    max_psi = 0.0
+
+    for col in MONITORED_FEATURES:
+        if col not in df.columns:
+            continue
+        ref_vals = ref_df[col].dropna().to_numpy(dtype=float)
+        rec_vals = recent_df[col].dropna().to_numpy(dtype=float)
+        if len(ref_vals) < 30 or len(rec_vals) < 12:
+            continue
+
+        psi = compute_psi(ref_vals, rec_vals)
+        ks_stat, ks_p = ks_2samp(ref_vals, rec_vals)
+        is_drifted = (psi >= psi_critical) or (psi >= psi_warn and float(ks_p) < ks_alpha)
+        if is_drifted:
+            drifted.append(col)
+        max_psi = max(max_psi, psi)
+
+        feature_checks[col] = {
+            "psi": psi,
+            "ks_stat": round(float(ks_stat), 4),
+            "ks_pvalue": round(float(ks_p), 6),
+            "drifted": bool(is_drifted),
+            "ref_mean": round(float(np.mean(ref_vals)), 2),
+            "recent_mean": round(float(np.mean(rec_vals)), 2),
+        }
+
+    # Require multi-feature or extreme single-feature shift to declare critical drift
+    if max_psi >= psi_critical and len(drifted) >= 2:
+        status = "CRITICAL_DRIFT"
+    elif drifted:
+        status = "DRIFT_WARNING"
+    else:
+        status = "HEALTHY"
+
+    return {
+        "status": status,
+        "reference_mode": ref_mode,
+        "reference_rows": int(len(ref_df)),
+        "drifted_features": drifted,
+        "max_psi": round(max_psi, 4),
+        "feature_checks": feature_checks,
+    }
+
+
+def evaluate_model_drift(
+    city_key: str,
+    city_df: pd.DataFrame,
+    ledger_df: pd.DataFrame,
+    tournament_city_report: dict[str, Any] | None = None,
+    rmse_degradation_ratio: float = 1.35,
+) -> dict[str, Any]:
+    """Check realized prediction error from mature forecast_ledger rows vs validation RMSE."""
+    if ledger_df is None or ledger_df.empty or "city" not in ledger_df.columns:
+        return {"status": "AWAITING_MATURE_FORECASTS", "realized_pairs": 0, "degraded_metrics": []}
+
+    sub_led = ledger_df[ledger_df["city"] == city_key].copy()
+    if sub_led.empty or "target_timestamp_epoch" not in sub_led.columns:
+        return {"status": "AWAITING_MATURE_FORECASTS", "realized_pairs": 0, "degraded_metrics": []}
+
+    obs = city_df[["timestamp_epoch", "aqi", "temperature_c", "humidity_pct"]].dropna().copy()
+    merged = pd.merge(sub_led, obs, left_on="target_timestamp_epoch", right_on="timestamp_epoch", how="inner")
+    if len(merged) < 12:
+        return {
+            "status": "AWAITING_MATURE_FORECASTS",
+            "realized_pairs": int(len(merged)),
+            "degraded_metrics": [],
+        }
+
+    degraded: list[str] = []
+    metric_evals: dict[str, Any] = {}
+    metrics_rep = (tournament_city_report or {}).get("metrics", {})
+
+    for col, pred_col in [
+        ("aqi", "pred_aqi"),
+        ("temperature_c", "pred_temperature_c"),
+        ("humidity_pct", "pred_humidity_pct"),
+    ]:
+        if pred_col not in merged.columns or col not in merged.columns:
+            continue
+        live_rmse = float(np.sqrt(np.mean((merged[pred_col].astype(float) - merged[col].astype(float)) ** 2)))
+        ref_rmse = None
+        if col in metrics_rep:
+            champ = metrics_rep[col]["champion_model"]
+            ref_rmse = float(metrics_rep[col]["candidates"][champ]["val"]["rmse"])
+        ratio = round(live_rmse / ref_rmse, 3) if (ref_rmse and ref_rmse > 1e-6) else None
+        is_deg = bool(ratio is not None and ratio >= rmse_degradation_ratio)
+        if is_deg:
+            degraded.append(col)
+        metric_evals[col] = {
+            "live_rmse": round(live_rmse, 3),
+            "ref_val_rmse": round(ref_rmse, 3) if ref_rmse is not None else None,
+            "rmse_ratio": ratio,
+            "degraded": is_deg,
+        }
+
+    return {
+        "status": "DEGRADED" if degraded else "HEALTHY",
+        "realized_pairs": int(len(merged)),
+        "degraded_metrics": degraded,
+        "metrics": metric_evals,
+    }
+
+
+def run_drift_agent(
+    features_df: pd.DataFrame,
+    cities: dict[str, Any],
+    thresholds: dict[str, Any],
+    ledger_df: pd.DataFrame | None = None,
+    tournament_summary: dict[str, Any] | None = None,
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Execute data & model drift checks for every city and return Hopsworks drift_logs records."""
+    drift_cfg = thresholds.get("drift", {})
+    psi_warn = float(drift_cfg.get("psi_warning", 0.20))
+    psi_crit = float(drift_cfg.get("psi_critical", 0.35))
+    ks_alpha = float(drift_cfg.get("ks_pvalue_threshold", 0.01))
+    rmse_ratio = float(drift_cfg.get("rmse_degradation_ratio", 1.35))
+
+    ts = datetime.now(timezone.utc).isoformat()
+    drift_results: dict[str, Any] = {}
+    drift_log_rows: list[dict[str, Any]] = []
+
+    for city_key in cities:
+        cdf = features_df[features_df["city"] == city_key].sort_values("timestamp").reset_index(drop=True)
+        data_drift = evaluate_city_data_drift(
+            cdf,
+            recent_hours=168,
+            psi_warn=psi_warn,
+            psi_critical=psi_crit,
+            ks_alpha=ks_alpha,
+        )
+        city_rep = (tournament_summary or {}).get("cities", {}).get(city_key)
+        model_drift = evaluate_model_drift(
+            city_key=city_key,
+            city_df=cdf,
+            ledger_df=ledger_df if ledger_df is not None else pd.DataFrame(),
+            tournament_city_report=city_rep,
+            rmse_degradation_ratio=rmse_ratio,
+        )
+
+        # Recommend retraining on model degradation OR severe multi-feature seasonal shift
+        retrain_recommended = (
+            model_drift["status"] == "DEGRADED"
+            or (data_drift["status"] == "CRITICAL_DRIFT" and len(data_drift["drifted_features"]) >= 3)
+        )
+        reason = (
+            f"Model drift on {model_drift['degraded_metrics']}"
+            if model_drift["status"] == "DEGRADED"
+            else (
+                f"Severe seasonal covariate shift (max PSI={data_drift['max_psi']}, drifted={data_drift['drifted_features']})"
+                if retrain_recommended
+                else f"Within seasonal bounds ({data_drift['reference_mode']}, max PSI={data_drift['max_psi']})."
+            )
+        )
+
+        drift_results[city_key] = {
+            "city": city_key,
+            "checked_at_utc": ts,
+            "data_drift": data_drift,
+            "model_drift": model_drift,
+            "retrain_recommended": retrain_recommended,
+            "action_reason": reason,
+        }
+
+        drift_log_rows.append(
+            {
+                "event_id": f"drift_{city_key}_{uuid.uuid4().hex[:8]}",
+                "city": city_key,
+                "timestamp": ts,
+                "data_drift_status": data_drift["status"],
+                "max_psi": float(data_drift["max_psi"]),
+                "drifted_features": ",".join(data_drift["drifted_features"]),
+                "model_drift_status": model_drift["status"],
+                "realized_forecast_pairs": int(model_drift["realized_pairs"]),
+                "retrain_recommended": bool(retrain_recommended),
+                "action_reason": reason[:300],
+            }
+        )
+
+    return drift_results, drift_log_rows

@@ -116,3 +116,19 @@ Timestamped record of unit tests, live API audits, backfill statistics, model be
 | **London** | Wind Speed (km/h) | `lightgbm` | 4.704 | 5.847 | **+19.5%** | 3.798 | 0.183 | Dir MAE `56.4°` |
 
 - **Explainability Artifacts:** 21 dual-panel SHAP charts (`artifacts/explainability/shap_<city>_<metric>.png`) + `explainability_summary.json` (SHAP global/local + LIME local rules for all 21 headline pairs).
+
+---
+
+## 5. 4-Agent LangGraph Orchestration, Failure Injection & Hopsworks Audit Persistence
+- **Timestamp (PKT):** 2026-12-25 20:00–20:49 PKT
+- **Branch:** `feat/langgraph-agent-layer`
+- **Unit Test Suite:** `pytest -v` — **21 / 21 passed, 0 warnings** (54.81s)
+  - Verified deterministic 6-metric hazard thresholds, synthetic covariate shift detection, seasonal DOY±30d reference guard (preventing summer-vs-winter false drift), Groq timeout failure injection -> deterministic fallback, and end-to-end LangGraph execution.
+- **Hopsworks Audit Persistence (`--persist-hopsworks`):** All 5 Feature Groups materialized cleanly (`raw_observations`, `weather_features`, `forecast_ledger`, `agent_call_logs`, `drift_logs`).
+- **Live Groq Telemetry (`openai/gpt-oss-120b`, 6/6 `status=ok`, `fallback_used=False`):**
+  - Alert Agent latency: **1.05s** avg (366–401 tokens/call) across Karachi (`ADVISORY`, peak AQI 124.7), Lahore (`EMERGENCY`, peak AQI 350.6 & humidity 97.5%), and London (`ADVISORY`, peak humidity 89.7%).
+  - Report Agent latency: **1.34s** avg (859–898 tokens/call), citing real SHAP drivers and exact UTC forecast windows (`24 Dec 2026, 19:00 UTC -> 25 Dec 2026, 19:00 UTC`).
+- **Seasonally Matched Laplace-Smoothed Drift Monitor (`seasonal_doy_pm30d`, 2,732 ref hours):**
+  - **Karachi:** `max_psi = 1.1909` (down from 6.1466 raw; Temp `0.0830` & Humidity `0.1348` healthy; shifted on AQI/wind/pressure).
+  - **Lahore:** `max_psi = 0.7717` (down from 5.6850 raw; Wind `0.0282` healthy; shifted on AQI/temp/humidity/pressure).
+  - **London:** `max_psi = 1.7120` (down from 3.6732 raw; captures active Atlantic low-pressure anomaly at `1000.06 hPa` vs `1014.53 hPa` baseline).
