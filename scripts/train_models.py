@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+from datetime import datetime, timezone
 
 import pandas as pd
 
@@ -46,6 +47,7 @@ def main() -> None:
 
     all_reports: dict[str, dict] = {}
     all_explains: list[dict] = []
+    all_backtests: dict[str, dict] = {}
     registry_decisions: list[dict] = []
 
     for city_key in selected:
@@ -63,6 +65,10 @@ def main() -> None:
         all_reports[city_key] = report
         all_explains.extend(explains)
 
+        bt_file = artifacts_dir / city_key / "backtest_7d.json"
+        if bt_file.exists():
+            all_backtests[city_key] = json.loads(bt_file.read_text(encoding="utf-8"))
+
         if args.upload_registry and store is not None:
             decision = promote_bundle_to_hopsworks(
                 store=store,
@@ -73,10 +79,22 @@ def main() -> None:
             )
             registry_decisions.append(decision)
 
-    # Save combined tournament summary & explainability JSONs (tracked in Git for dashboard + REPORT.md)
+    # Save combined tournament summary, 7-day backtest series & explainability JSONs
     summary_path = artifacts_dir / "tournament_summary.json"
     with summary_path.open("w", encoding="utf-8") as f:
         json.dump({"cities": all_reports, "registry_decisions": registry_decisions}, f, indent=2)
+
+    backtest_path = artifacts_dir / "backtest_series.json"
+    with backtest_path.open("w", encoding="utf-8") as f:
+        json.dump(
+            {
+                "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+                "cities": all_backtests,
+            },
+            f,
+            indent=2,
+        )
+
     save_explainability_report(all_explains, explain_dir / "explainability_summary.json")
 
     print("\n=== CHAMPION SUMMARY BY CITY (TEST SET) ===")

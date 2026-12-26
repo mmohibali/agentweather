@@ -25,6 +25,15 @@ CURVE_BOUNDS: dict[str, tuple[float | None, float | None]] = {
     "wind_speed_kmh": (0.0, 250.0),
 }
 
+OBSERVED_HISTORY_COLS = [
+    "aqi",
+    "temperature_c",
+    "precipitation_mm",
+    "humidity_pct",
+    "uv_index",
+    "wind_speed_kmh",
+]
+
 
 def load_city_bundle(
     city_key: str,
@@ -84,6 +93,7 @@ def _prepare_inference_matrix(
 
 
 def _predict_single_champion(
+    metric_name: str,
     champ_entry: dict[str, Any],
     city_df: pd.DataFrame,
     X_full: np.ndarray,
@@ -98,13 +108,12 @@ def _predict_single_champion(
         scale = float(model.get("scale", 1.0))
         raw = float(city_df[src_col].iloc[last_idx]) * scale
     elif model_name == "sarimax":
-        src_col = "is_raining" if task == "classification" else None
-        if src_col and src_col in city_df.columns:
-            series = city_df[src_col].astype(float).to_numpy()
-            scale = 100.0
+        src_col = "is_raining" if task == "classification" else metric_name
+        scale = 100.0 if task == "classification" else 1.0
+        if src_col in city_df.columns:
+            series = pd.to_numeric(city_df[src_col], errors="coerce").ffill().bfill().to_numpy(dtype=float)
         else:
-            series = city_df.iloc[:, 0].to_numpy(dtype=float)
-            scale = 1.0
+            raise KeyError(f"SARIMAX source column '{src_col}' missing from inference dataframe.")
         raw = float(model.predict_from_history(series, np.array([last_idx]), horizon=24)[0]) * scale
     elif model_name == "pytorch_lstm":
         raw = float(model.predict_indices(X_full, np.array([last_idx]))[0])
@@ -119,6 +128,18 @@ def _predict_single_champion(
     return round(float(clipped[0]), 3)
 
 
+def _extract_observed_history(window_df: pd.DataFrame) -> tuple[list[str], dict[str, list[float | None]]]:
+    """Serialize trailing observed hourly window (up to 72h) for observed-to-forecast timelines."""
+    ts_list = [pd.to_datetime(t, utc=True).isoformat() for t in window_df["timestamp"]]
+    curves: dict[str, list[float | None]] = {}
+    for col in OBSERVED_HISTORY_COLS:
+        if col not in window_df.columns:
+            continue
+        vals = pd.to_numeric(window_df[col], errors="coerce").to_numpy(dtype=float)
+        curves[col] = [round(float(v), 2) if np.isfinite(v) else None for v in vals]
+    return ts_list, curves
+
+
 def run_forecast_agent(
     features_df: pd.DataFrame,
     cities: dict[str, Any],
@@ -126,7 +147,7 @@ def run_forecast_agent(
     store: HopsworksStore | None = None,
     horizon_hours: int = 24,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    """Generate 24h point forecasts + 1h..24h curves for all cities and return ledger rows."""
+    """Generate 24h point forecasts + 1h..24h curves + 72h observed history and return ledger rows."""
     forecasts: dict[str, Any] = {}
     ledger_rows: list[dict[str, Any]] = []
     run_ts = datetime.now(timezone.utc)
@@ -165,7 +186,7 @@ def run_forecast_agent(
         preds_24h: dict[str, float] = {}
         model_used: dict[str, str] = {}
         for metric_name, champ_entry in champions.items():
-            preds_24h[metric_name] = _predict_single_champion(champ_entry, window_df, X_win)
+            preds_24h[metric_name] = _predict_single_champion(metric_name, champ_entry, window_df, X_win)
             model_used[metric_name] = champ_entry["model_name"]
 
         if "wind_u" in preds_24h and "wind_v" in preds_24h:
@@ -185,6 +206,8 @@ def run_forecast_agent(
                 raw_curve[-1] = preds_24h[col]
             hourly_curves[col] = [round(float(v), 2) for v in raw_curve]
 
+        obs_hist_ts, obs_hist_curves = _extract_observed_history(window_df)
+
         forecast_id = f"{city_key}_{int(origin_ts.timestamp())}_{uuid.uuid4().hex[:6]}"
         forecasts[city_key] = {
             "forecast_id": forecast_id,
@@ -199,6 +222,8 @@ def run_forecast_agent(
             "models_used": model_used,
             "hourly_timestamps_utc": curve_timestamps,
             "hourly_curves": hourly_curves,
+            "observed_history_timestamps_utc": obs_hist_ts,
+            "observed_history_curves": obs_hist_curves,
             "bundle_trained_at_utc": bundle.get("trained_at_utc", ""),
             "mean_val_skill_pct": bundle.get("summary", {}).get("mean_val_skill_pct", 0.0),
         }

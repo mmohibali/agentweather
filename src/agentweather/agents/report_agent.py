@@ -1,18 +1,76 @@
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from agentweather.agents.llm import GroqLLMClient
 
 
-def _fmt_utc(iso_str: str) -> str:
+def _fmt_local_time(iso_str: str, tz_name: str = "UTC") -> str:
     try:
-        return datetime.fromisoformat(iso_str).strftime("%d %b %Y, %H:%M UTC")
+        dt = datetime.fromisoformat(iso_str.replace("Z", "+00:00"))
+        try:
+            local_dt = dt.astimezone(ZoneInfo(tz_name))
+            return local_dt.strftime("%d %b %Y, %I:%M %p %Z")
+        except Exception:
+            return dt.strftime("%d %b %Y, %H:%M UTC")
     except Exception:
         return iso_str
+
+
+def _compass(deg: float) -> str:
+    dirs = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"]
+    return dirs[int(((deg % 360.0) + 22.5) // 45.0) % 8]
+
+
+def _humanize_driver_phrase(raw_driver: str) -> str:
+    """Translate raw SHAP feature chip like 'doy_cos (+13.61)' into plain meteorological English."""
+    m = re.match(r"^([a-zA-Z0-9_]+)\s*\(([+-]?[0-9.]+)\)$", raw_driver.strip())
+    feat = m.group(1) if m else raw_driver.strip()
+    is_up = (float(m.group(2)) >= 0.0) if m else True
+
+    if feat.startswith("pm2_5") or feat.startswith("pm10"):
+        return "elevated fine particulate buildup" if is_up else "clearing particulate concentrations"
+    if feat.startswith("aqi"):
+        return "persistent urban haze" if is_up else "gradually improving air clarity"
+    if feat in {"doy_cos", "doy_sin", "month_cos", "month_sin"}:
+        return "seasonal atmospheric stability" if is_up else "seasonal cooling patterns"
+    if feat.startswith("temperature_c") or feat.startswith("dew_point"):
+        return "recent warming momentum" if is_up else "cool overnight air"
+    if feat.startswith("humidity_pct"):
+        return "high near-surface moisture" if is_up else "drier air moving in"
+    if feat.startswith("precipitation_mm"):
+        return "recent rainfall" if not is_up else "lingering damp conditions"
+    if feat.startswith("wind_"):
+        return "light, stagnant winds" if is_up else "freshening wind dispersion"
+    if feat.startswith("surface_pressure"):
+        return "a steady high-pressure ridge" if is_up else "a shifting low-pressure system"
+    if feat.startswith("uv_index") or feat.startswith("shortwave"):
+        return "daytime solar heating" if is_up else "muted winter sunlight"
+    if feat.startswith("cloud_cover"):
+        return "cloud cover trapping warmth" if is_up else "clear skies"
+    if feat.startswith("hour_"):
+        return "the daily heating and cooling cycle"
+    if feat in {"so2", "no2", "o3", "co"}:
+        return "local urban emissions"
+    return "recent local weather patterns"
+
+
+def _summarize_plain_drivers(raw_drivers: list[str], default_phrase: str) -> str:
+    phrases: list[str] = []
+    for d in raw_drivers:
+        p = _humanize_driver_phrase(d)
+        if p not in phrases:
+            phrases.append(p)
+    if not phrases:
+        return default_phrase
+    if len(phrases) == 1:
+        return phrases[0]
+    return ", ".join(phrases[:-1]) + f", and {phrases[-1]}"
 
 
 def _load_top_drivers(explain_path: Path) -> dict[tuple[str, str], list[str]]:
@@ -37,29 +95,36 @@ def _load_top_drivers(explain_path: Path) -> dict[tuple[str, str], list[str]]:
 def _deterministic_city_report(
     fdata: dict[str, Any],
     adata: dict[str, Any],
-    ddata: dict[str, Any],
-    aqi_drivers: list[str],
-    temp_drivers: list[str],
+    aqi_plain: str,
+    temp_plain: str,
 ) -> str:
     obs = fdata["current_observation"]
     f24 = fdata["forecast_24h"]
-    start_fmt = _fmt_utc(obs["timestamp_utc"])
-    target_fmt = _fmt_utc(fdata["target_timestamp_utc"])
-    aqi_txt = ", ".join(aqi_drivers) if aqi_drivers else "recent particulate persistence"
-    temp_txt = ", ".join(temp_drivers) if temp_drivers else "diurnal temperature inertia"
+    tz_name = fdata.get("timezone", "UTC")
+    city = fdata["display_name"]
+    target_fmt = _fmt_local_time(fdata["target_timestamp_utc"], tz_name)
     sev = adata.get("max_severity", "NONE")
+    wind_dir_word = _compass(float(f24.get("wind_direction_deg", 0.0)))
+
+    alert_clause = (
+        f"A **{sev.title()}** weather and health advisory is active over the next 24 hours."
+        if sev != "NONE"
+        else "Conditions stay within normal safety limits with no active weather advisories."
+    )
+    rain_clause = (
+        f"Rain chances stand at **{f24['rain_probability_pct']:.0f}%** ({f24['precipitation_mm']:.2f} mm/h)"
+        if f24["rain_probability_pct"] >= 10.0 or f24["precipitation_mm"] >= 0.1
+        else f"Skies remain mostly dry with a **{f24['rain_probability_pct']:.0f}%** chance of rain ({f24['precipitation_mm']:.2f} mm/h)"
+    )
+
     return (
-        f"**{fdata['display_name'].upper()} WEATHER DESK — 24-Hour Broadcast ({start_fmt} to {target_fmt})**\n\n"
-        f"{fdata['display_name']} heads into the next 24 hours under a **{sev}** safety status. "
-        f"Air quality is projected to move from **{obs['aqi']:.0f}** to **{f24['aqi']:.0f} US AQI**, "
-        f"while temperatures shift from **{obs['temperature_c']:.1f}°C** to **{f24['temperature_c']:.1f}°C** "
-        f"with relative humidity near **{f24['humidity_pct']:.0f}%**. "
-        f"Rain chances remain at **{f24['rain_probability_pct']:.1f}%** ({f24['precipitation_mm']:.2f} mm/h), "
-        f"UV index holds near **{f24['uv_index']:.1f}**, and winds blow at **{f24['wind_speed_kmh']:.1f} km/h** "
-        f"from **{f24['wind_direction_deg']:.0f}°**.\n\n"
-        f"Behind the forecast, SHAP attribution points to {aqi_txt} as the primary air-quality drivers "
-        f"and {temp_txt} steering temperature. Drift monitoring currently reads `{ddata['data_drift']['status']}` "
-        f"(max PSI {ddata['data_drift']['max_psi']})."
+        f"**{city} 24-Hour Weather Outlook — Through {target_fmt}**\n\n"
+        f"{alert_clause} Temperatures in {city} are set to move from **{obs['temperature_c']:.1f}°C** now "
+        f"to **{f24['temperature_c']:.1f}°C** in 24 hours, with humidity near **{f24['humidity_pct']:.0f}%** "
+        f"and {wind_dir_word} winds around **{f24['wind_speed_kmh']:.1f} km/h** ({f24['wind_direction_deg']:.0f}°). "
+        f"{rain_clause}, while UV levels sit near **{f24['uv_index']:.1f}**.\n\n"
+        f"Air quality is projected to shift from **{obs['aqi']:.0f}** to **{f24['aqi']:.0f} US AQI**, "
+        f"shaped primarily by {aqi_plain}, while {temp_plain} guides the temperature trend over the coming day."
     )
 
 
@@ -70,48 +135,55 @@ def run_report_agent(
     explain_summary_path: Path,
     llm_client: GroqLLMClient,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    """Generate news-style broadcast weather reports per city + cross-city executive bulletin with fallback."""
+    """Generate natural public weather outlooks per city + cross-city executive summary with fallback."""
     driver_index = _load_top_drivers(explain_summary_path)
     city_reports: dict[str, Any] = {}
     call_logs: list[dict[str, Any]] = []
 
     system_prompt = (
-        "You are a broadcast meteorologist writing a crisp, news-style 24-hour weather bulletin (110-150 words) "
-        "in 2 short paragraphs with a bold dateline headline. Write in polished broadcast prose—not a bullet list. "
-        "Cover all six metrics (AQI, temperature, precipitation/rain chance, humidity, UV index, wind speed & direction), "
-        "mention active hazard alerts if any, and weave in the top SHAP model drivers naturally. "
-        "Use ONLY the exact dates and numbers provided; NEVER alter timestamps or invent measurements."
+        "You are a broadcast meteorologist writing a clear, natural 24-hour public weather outlook (100-140 words) "
+        "in 2 short paragraphs with a crisp bold headline (e.g., **Lahore 24-Hour Weather Outlook**). "
+        "Write in polished broadcast prose for everyday residents—not a bullet list. "
+        "Cover all six metrics (air quality, temperature, rain chance and rainfall rate, humidity, UV index, and wind speed/direction), "
+        "mention any active weather or health advisory naturally, and weave in the plain-English atmospheric causes provided. "
+        "NEVER mention internal AI, ML, or engineering terms—never write 'SHAP', 'model', 'drift', 'PSI', 'algorithm', "
+        "'feature', 'cosine', or 'lag'. Use ONLY the exact dates and numbers provided; NEVER invent measurements."
     )
 
     for city_key, fdata in forecasts.items():
-        adata = alerts.get(city_key, {"max_severity": "NONE", "active_alert_count": 0, "advisory_message": ""})
-        ddata = drift.get(
-            city_key,
-            {"data_drift": {"status": "UNKNOWN", "max_psi": 0.0}, "retrain_recommended": False},
-        )
+        adata = alerts.get(city_key, {"max_severity": "NONE", "active_alert_count": 0, "hazards": []})
         aqi_drivers = driver_index.get((city_key, "aqi"), [])
         temp_drivers = driver_index.get((city_key, "temperature_c"), [])
 
-        fallback_md = _deterministic_city_report(fdata, adata, ddata, aqi_drivers, temp_drivers)
+        aqi_plain = _summarize_plain_drivers(aqi_drivers, "recent particulate levels")
+        temp_plain = _summarize_plain_drivers(temp_drivers, "the daily temperature cycle")
+
+        fallback_md = _deterministic_city_report(fdata, adata, aqi_plain, temp_plain)
         report_trigger = "alert_triggered" if adata.get("active_alert_count", 0) > 0 else "daily_schedule"
 
         obs = fdata["current_observation"]
         f24 = fdata["forecast_24h"]
-        start_fmt = _fmt_utc(obs["timestamp_utc"])
-        end_fmt = _fmt_utc(fdata["target_timestamp_utc"])
+        tz_name = fdata.get("timezone", "UTC")
+        start_fmt = _fmt_local_time(obs["timestamp_utc"], tz_name)
+        end_fmt = _fmt_local_time(fdata["target_timestamp_utc"], tz_name)
+        hazard_names = ", ".join(
+            f"{h['severity']} {h['label']} (peak {h['peak_value']} {h['unit']})" for h in adata.get("hazards", [])
+        )
+
         user_prompt = (
             f"City: {fdata['display_name']}\n"
-            f"Forecast Window: {start_fmt} -> {end_fmt}\n"
-            f"Current ({start_fmt}): AQI={obs['aqi']}, Temp={obs['temperature_c']}°C, "
-            f"Humidity={obs['humidity_pct']}%, Wind={obs['wind_speed_kmh']} km/h @ {obs['wind_direction_deg']}°, UV={obs['uv_index']}\n"
-            f"24h Forecast ({end_fmt}): AQI={f24['aqi']}, Temp={f24['temperature_c']}°C, "
-            f"Humidity={f24['humidity_pct']}%, RainProb={f24['rain_probability_pct']}%, Precip={f24['precipitation_mm']} mm/h, "
-            f"Wind={f24['wind_speed_kmh']} km/h @ {f24['wind_direction_deg']}°, UV={f24['uv_index']}\n"
-            f"Top SHAP Drivers (AQI): {', '.join(aqi_drivers) or 'N/A'}\n"
-            f"Top SHAP Drivers (Temp): {', '.join(temp_drivers) or 'N/A'}\n"
-            f"Alert Severity: {adata['max_severity']} ({adata['active_alert_count']} triggers)\n"
-            f"Drift Status: {ddata['data_drift']['status']} (max PSI={ddata['data_drift']['max_psi']}, retrain={ddata['retrain_recommended']})\n"
-            "Write the news-style 2-paragraph weather bulletin now."
+            f"Forecast Window: {start_fmt} to {end_fmt}\n"
+            f"Current Conditions: AQI={obs['aqi']:.0f}, Temp={obs['temperature_c']:.1f}°C, "
+            f"Humidity={obs['humidity_pct']:.0f}%, Wind={obs['wind_speed_kmh']:.1f} km/h from {_compass(obs['wind_direction_deg'])} ({obs['wind_direction_deg']:.0f}°), "
+            f"UV={obs['uv_index']:.1f}\n"
+            f"24-Hour Forecast ({end_fmt}): AQI={f24['aqi']:.0f}, Temp={f24['temperature_c']:.1f}°C, "
+            f"Humidity={f24['humidity_pct']:.0f}%, Rain Chance={f24['rain_probability_pct']:.0f}%, "
+            f"Rainfall={f24['precipitation_mm']:.2f} mm/h, Wind={f24['wind_speed_kmh']:.1f} km/h from {_compass(f24['wind_direction_deg'])} ({f24['wind_direction_deg']:.0f}°), "
+            f"UV={f24['uv_index']:.1f}\n"
+            f"Active Advisories: {hazard_names or 'None'}\n"
+            f"Key Atmospheric Causes (Air Quality): {aqi_plain}\n"
+            f"Key Atmospheric Causes (Temperature): {temp_plain}\n"
+            "Write the 2-paragraph public weather outlook now in plain meteorological prose."
         )
 
         res = llm_client.invoke_with_fallback(
@@ -132,6 +204,8 @@ def run_report_agent(
             "fallback_used": res.fallback_used,
             "aqi_top_drivers": aqi_drivers,
             "temp_top_drivers": temp_drivers,
+            "aqi_plain_causes": aqi_plain,
+            "temp_plain_causes": temp_plain,
         }
 
     exec_lines = []
