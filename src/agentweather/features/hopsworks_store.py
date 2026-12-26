@@ -144,10 +144,11 @@ class HopsworksStore:
             name=self.AGENT_LOGS_FG,
             primary_key=["call_id"],
             event_time="timestamp",
-            description="Audit log of every LLM call (prompt, response, latency, status, fallback flag).",
+            description="v2 audit log of every LLM call (prompt preview, response, latency, status, fallback flag).",
+            version=2,
         )
         fg.insert(clean, wait=wait)
-        logger.info("Logged %d rows into '%s'.", len(clean), self.AGENT_LOGS_FG)
+        logger.info("Logged %d rows into '%s' (v2).", len(clean), self.AGENT_LOGS_FG)
 
     def append_drift_logs(self, df: pd.DataFrame, wait: bool = True) -> None:
         clean = _normalize_for_hopsworks(df, datetime_cols=("timestamp",))
@@ -155,10 +156,11 @@ class HopsworksStore:
             name=self.DRIFT_LOGS_FG,
             primary_key=["event_id"],
             event_time="timestamp",
-            description="Audit log of data drift (PSI/KS) and model drift checks with retrain actions.",
+            description="v2 granular per-metric data drift (PSI) and model drift (RMSE ratio) event log.",
+            version=2,
         )
         fg.insert(clean, wait=wait)
-        logger.info("Logged %d rows into '%s'.", len(clean), self.DRIFT_LOGS_FG)
+        logger.info("Logged %d rows into '%s' (v2).", len(clean), self.DRIFT_LOGS_FG)
 
     def read_table_safe(self, name: str, version: int = 1) -> pd.DataFrame:
         """Read any Feature Group safely, returning an empty DataFrame if not yet created."""

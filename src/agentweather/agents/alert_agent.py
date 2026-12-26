@@ -7,14 +7,42 @@ from agentweather.agents.llm import GroqLLMClient
 
 SEVERITY_RANK = {"NONE": 0, "ADVISORY": 1, "WARNING": 2, "EMERGENCY": 3}
 
-SAFE_GUIDANCE: dict[str, str] = {
-    "aqi": "Limit prolonged outdoor exertion; sensitive groups and commuters should wear N95/KN95 masks and keep indoor air filtered.",
-    "temperature_c_high": "Avoid direct midday sun, hydrate frequently, and check on elderly or heat-vulnerable residents.",
-    "temperature_c_low": "Dress in insulated layers and watch for early-morning frost or icy patches.",
-    "precipitation_mm": "Carry waterproof gear, allow extra commute time, and avoid low-lying flood-prone underpasses.",
-    "humidity_pct": "Expect elevated heat index or heavy fog/low visibility; ventilate indoor spaces and drive cautiously.",
-    "uv_index": "Apply SPF 30+ sunscreen, wear sunglasses and protective clothing between 10:00 and 16:00 local time.",
-    "wind_speed_kmh": "Secure loose outdoor objects and use caution on exposed roads and bridges.",
+AUDIENCE_GUIDANCE: dict[str, dict[str, str]] = {
+    "aqi": {
+        "general_public": "Reduce strenuous outdoor activity and keep windows shut during peak hours.",
+        "sensitive_groups": "Children, older adults, and respiratory/cardiac patients should stay indoors with filtered air.",
+        "outdoor_workers": "Wear properly fitted N95/KN95 respirators and rotate heavy tasks with indoor recovery breaks.",
+    },
+    "temperature_c_high": {
+        "general_public": "Avoid midday sun exposure and hydrate consistently.",
+        "sensitive_groups": "Check on elderly residents and infants; remain in cooled indoor spaces.",
+        "outdoor_workers": "Enforce shaded hydration breaks every 30-45 minutes and shift heavy labor to cooler hours.",
+    },
+    "temperature_c_low": {
+        "general_public": "Wear insulated layers and watch for slippery early-morning surfaces.",
+        "sensitive_groups": "Maintain safe indoor heating and limit cold-air exposure for vulnerable individuals.",
+        "outdoor_workers": "Use thermal gloves/footwear and schedule warm-up intervals to prevent cold stress.",
+    },
+    "precipitation_mm": {
+        "general_public": "Allow extra commute time and avoid waterlogged underpasses.",
+        "sensitive_groups": "Delay non-essential travel until heavy rain subsides.",
+        "outdoor_workers": "Use high-visibility waterproof gear and pause work near energized equipment or drainage channels.",
+    },
+    "humidity_pct": {
+        "general_public": "Watch for dense fog or elevated heat stress; drive with low-beam headlights and extra braking distance.",
+        "sensitive_groups": "Avoid early-morning outdoor walks when fog and damp chill peak.",
+        "outdoor_workers": "Wear high-visibility vests in low visibility and monitor fatigue under muggy conditions.",
+    },
+    "uv_index": {
+        "general_public": "Apply SPF 30+ sunscreen and wear sunglasses between 10:00 and 16:00 local time.",
+        "sensitive_groups": "Keep children and sun-sensitive individuals in shade during midday solar peak.",
+        "outdoor_workers": "Wear UV-rated sleeves, wide-brim hard-hat shades, and schedule shaded hydration breaks.",
+    },
+    "wind_speed_kmh": {
+        "general_public": "Secure loose balcony/yard items and drive cautiously on exposed roads.",
+        "sensitive_groups": "Avoid walking near trees, signage, or dusty open areas during strong gusts.",
+        "outdoor_workers": "Suspend work at height or crane operations when gusts exceed site safety limits.",
+    },
 }
 
 
@@ -58,7 +86,7 @@ def evaluate_metric_hazards(
                 "severity": aqi_sev,
                 "peak_value": round(aqi_peak, 1),
                 "unit": "US AQI",
-                "guidance": SAFE_GUIDANCE["aqi"],
+                "guidance": AUDIENCE_GUIDANCE["aqi"],
             }
         )
 
@@ -80,7 +108,7 @@ def evaluate_metric_hazards(
                 "severity": heat_sev,
                 "peak_value": round(t_max, 1),
                 "unit": "°C",
-                "guidance": SAFE_GUIDANCE["temperature_c_high"],
+                "guidance": AUDIENCE_GUIDANCE["temperature_c_high"],
             }
         )
     cold_sev = _tier_low(
@@ -97,7 +125,7 @@ def evaluate_metric_hazards(
                 "severity": cold_sev,
                 "peak_value": round(t_min, 1),
                 "unit": "°C",
-                "guidance": SAFE_GUIDANCE["temperature_c_low"],
+                "guidance": AUDIENCE_GUIDANCE["temperature_c_low"],
             }
         )
 
@@ -113,7 +141,7 @@ def evaluate_metric_hazards(
                 "severity": p_sev,
                 "peak_value": round(p_peak, 2),
                 "unit": "mm/h",
-                "guidance": SAFE_GUIDANCE["precipitation_mm"],
+                "guidance": AUDIENCE_GUIDANCE["precipitation_mm"],
             }
         )
 
@@ -134,7 +162,7 @@ def evaluate_metric_hazards(
                 "severity": h_sev,
                 "peak_value": round(h_peak, 1),
                 "unit": "%",
-                "guidance": SAFE_GUIDANCE["humidity_pct"],
+                "guidance": AUDIENCE_GUIDANCE["humidity_pct"],
             }
         )
 
@@ -150,7 +178,7 @@ def evaluate_metric_hazards(
                 "severity": u_sev,
                 "peak_value": round(u_peak, 1),
                 "unit": "UV",
-                "guidance": SAFE_GUIDANCE["uv_index"],
+                "guidance": AUDIENCE_GUIDANCE["uv_index"],
             }
         )
 
@@ -166,7 +194,7 @@ def evaluate_metric_hazards(
                 "severity": w_sev,
                 "peak_value": round(w_peak, 1),
                 "unit": "km/h",
-                "guidance": SAFE_GUIDANCE["wind_speed_kmh"],
+                "guidance": AUDIENCE_GUIDANCE["wind_speed_kmh"],
             }
         )
 
@@ -194,13 +222,29 @@ def _tier_low(val: float, adv: float, warn: float, emerg: float) -> str:
     return "NONE"
 
 
-def _deterministic_alert_text(city_name: str, max_severity: str, hazards: list[dict[str, Any]]) -> str:
+def _deterministic_alert_text(
+    city_name: str,
+    max_severity: str,
+    hazards: list[dict[str, Any]],
+    start_fmt: str,
+    end_fmt: str,
+) -> str:
     if not hazards:
-        return f"[{city_name} — ALL CLEAR] No hazardous weather or air-quality thresholds are projected over the next 24 hours."
-    lines = [f"[{city_name} — {max_severity} ALERT] {len(hazards)} hazard threshold(s) projected over the next 24h:"]
-    for hz in hazards:
-        lines.append(f"- {hz['severity']} | {hz['label']}: peak {hz['peak_value']} {hz['unit']}. {hz['guidance']}")
-    return "\n".join(lines)
+        return (
+            f"**{city_name} — ALL CLEAR ({start_fmt} to {end_fmt})**\n"
+            "No hazardous weather or air-quality thresholds are projected over the next 24 hours."
+        )
+    trigger_summary = "; ".join(f"{h['severity']} {h['label']} (peak {h['peak_value']} {h['unit']})" for h in hazards)
+    gp = " ".join(h["guidance"]["general_public"] for h in hazards)
+    sg = " ".join(h["guidance"]["sensitive_groups"] for h in hazards)
+    ow = " ".join(h["guidance"]["outdoor_workers"] for h in hazards)
+    return (
+        f"**{city_name} — {max_severity} ALERT ({start_fmt} to {end_fmt})**\n"
+        f"Active triggers: {trigger_summary}.\n\n"
+        f"- **General Public:** {gp}\n"
+        f"- **Sensitive Groups:** {sg}\n"
+        f"- **Outdoor Workers:** {ow}"
+    )
 
 
 def run_alert_agent(
@@ -208,15 +252,15 @@ def run_alert_agent(
     thresholds: dict[str, Any],
     llm_client: GroqLLMClient,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    """Evaluate deterministic hazard thresholds and generate LLM-refined safety advisories with fallback."""
+    """Evaluate deterministic hazard thresholds and generate multi-audience safety advisories with fallback."""
     alerts_out: dict[str, Any] = {}
     call_logs: list[dict[str, Any]] = []
 
     system_prompt = (
         "You are an operational meteorological safety officer. Write a crisp, factual public safety alert "
-        "(max 90 words) based ONLY on the provided dates and numeric hazard triggers. Cite exact peak numbers "
-        "and units, keep the exact UTC window given, and NEVER invent extra numbers (such as visibility distances "
-        "or unprovided metrics). Include clear protective actions."
+        "(max 110 words) based ONLY on the provided dates and numeric hazard triggers. Cite exact peak numbers "
+        "and units, keep the exact UTC window given, NEVER invent extra numbers, and include three explicit "
+        "bulleted actions titled **General Public:**, **Sensitive Groups:**, and **Outdoor Workers:**."
     )
 
     for city_key, fdata in forecasts.items():
@@ -226,7 +270,9 @@ def run_alert_agent(
             thresholds=thresholds,
         )
         max_sev = hazards[0]["severity"] if hazards else "NONE"
-        fallback_msg = _deterministic_alert_text(fdata["display_name"], max_sev, hazards)
+        start_fmt = _fmt_utc(fdata["origin_timestamp_utc"])
+        end_fmt = _fmt_utc(fdata["target_timestamp_utc"])
+        fallback_msg = _deterministic_alert_text(fdata["display_name"], max_sev, hazards, start_fmt, end_fmt)
 
         if not hazards:
             alerts_out[city_key] = {
@@ -243,13 +289,11 @@ def run_alert_agent(
         hazard_lines = "\n".join(
             f"- {h['severity']} {h['label']}: peak {h['peak_value']} {h['unit']}" for h in hazards
         )
-        start_fmt = _fmt_utc(fdata["origin_timestamp_utc"])
-        end_fmt = _fmt_utc(fdata["target_timestamp_utc"])
         user_prompt = (
             f"City: {fdata['display_name']}\n"
             f"Forecast window: {start_fmt} to {end_fmt}\n"
             f"Triggered hazards:\n{hazard_lines}\n"
-            "Write the concise safety alert now."
+            "Write the concise safety alert with General Public, Sensitive Groups, and Outdoor Workers guidance."
         )
 
         res = llm_client.invoke_with_fallback(
@@ -259,7 +303,7 @@ def run_alert_agent(
             user_prompt=user_prompt,
             fallback_text=fallback_msg,
             temperature=0.15,
-            max_tokens=200,
+            max_tokens=260,
         )
         call_logs.append(res.to_log_dict())
 

@@ -122,13 +122,17 @@ def persist_agent_outputs(
 ) -> None:
     """Save latest agentic snapshot JSON locally and append audit tables to Hopsworks."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
+    call_logs = final_state.get("agent_call_logs", [])
+    failed_calls = [c for c in call_logs if c.get("status") != "ok" or c.get("fallback_used")]
     snapshot = {
         "run_started_utc": final_state.get("run_started_utc"),
         "forecasts": final_state.get("forecasts", {}),
         "alerts": final_state.get("alerts", {}),
         "drift": final_state.get("drift", {}),
+        "drift_events": final_state.get("drift_log_rows", []),
         "reports": final_state.get("reports", {}),
-        "agent_call_logs": final_state.get("agent_call_logs", []),
+        "agent_call_logs": call_logs,
+        "failed_agent_calls": failed_calls,
         "any_retrain_recommended": bool(final_state.get("any_retrain_recommended", False)),
     }
     out_path.write_text(json.dumps(snapshot, indent=2), encoding="utf-8")
@@ -141,7 +145,6 @@ def persist_agent_outputs(
     if ledger_rows:
         store.append_forecast_ledger(pd.DataFrame(ledger_rows), wait=True)
 
-    call_logs = final_state.get("agent_call_logs", [])
     if call_logs:
         store.append_agent_call_logs(pd.DataFrame(call_logs), wait=True)
 

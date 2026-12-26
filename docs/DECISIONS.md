@@ -82,3 +82,28 @@ This living document logs every major engineering decision, the alternatives con
   2. **Groq Model Migration & Failover:** Migrated `GROQ_PRIMARY_MODEL` / `GROQ_FALLBACK_MODEL` from deprecated `llama-3.3-70b-versatile` / `llama-3.1-8b-instant` (which returned HTTP 404 on developer tier) to `openai/gpt-oss-120b` -> `openai/gpt-oss-20b` (`reasoning_effort="low"`), backed by deterministic rule-based alert and briefing templates.
   3. **Seasonally Matched, Laplace-Smoothed PSI:** Initial full-history drift checks flagged false-positive `CRITICAL_DRIFT` (PSI 3.7–6.1) by comparing late-December weather to annual summer+winter distributions. Matching against circular day-of-year ±30d history (~2,732 winter hours) with Laplace bin smoothing eliminated seasonal false positives while retaining sensitivity to real synoptic anomalies (such as London's 1000.1 hPa Atlantic storm system).
   4. **Explicit UTC Date Formatting:** Replaced raw ISO timestamps in LLM prompts with `'DD Mon YYYY, HH:MM UTC'` after QA caught the LLM misreading `T19:00:00` as calendar day `19 Dec`.
+
+## ADR-012: Dashboard Stack, Free Hosting Evaluation & Orphan `live-data` Serving Layer (A1 + B1)
+- **Date:** 2026-12-26
+- **Status:** Accepted
+- **Decision A — Frontend Stack & Free Hosting (`A1`):**
+  - **Chosen:** Overhauled single-codebase **Streamlit** console (`app.py`) deployed on **Streamlit Community Cloud**, utilizing Streamlit's native `st.echarts_chart` (Apache ECharts 6.1), custom `st.html()` meteorological cards with sanitizer-safe base64 SVG instruments, and `st.pydeck_chart` with Carto dark tiles. Root `requirements.txt` is scoped to 4 UI-only packages (`streamlit`, `pandas`, `pydeck`, `requests`) for fast Streamlit Community Cloud builds, while `requirements-pipeline.txt` isolates heavy ML, Hopsworks, and LangGraph dependencies for GitHub Actions and local training.
+  - **Options Evaluated & Rejected:**
+    1. *React + TypeScript SPA on Vercel only (A3):* Offers instant `<300ms` CDN loads and zero hibernation, but rejected because the project specification explicitly lists `Streamlit or Gradio` as a required stack technology.
+    2. *Hybrid Streamlit + React/Vercel (A2):* Compliant and zero-sleep, but rejected to avoid splitting engineering focus across two synchronized frontends when a single, thoroughly redesigned Streamlit app provides one unambiguous submission URL.
+    3. *Hugging Face Spaces (Free):* Rejected because Hugging Face deprecated its native Streamlit SDK (April 2025) and gates Docker/CPU Spaces behind a paid PRO ($9/mo) tier.
+    4. *Render (Free):* Rejected due to aggressive 15-minute idle spin-down (~60s cold boot) compared to Streamlit Community Cloud's 12-hour idle window with a one-click visitor wake screen directly at the app URL.
+- **Decision B — Live Data Serving Path (`B1`):**
+  - **Chosen:** Single-commit orphan **`live-data`** Git branch force-pushed by GitHub Actions after each hourly agent run (preserving daily model artifacts) and after daily/drift retraining (preserving hourly forecasts). `app.py` fetches live JSON over HTTPS from `raw.githubusercontent.com/mmohibali/agentweather/live-data/` with local `artifacts/` fallback.
+  - **Options Evaluated & Rejected:**
+    1. *Direct live Hopsworks queries from Streamlit (`B2`):* Rejected because Hopsworks Serverless Free Tier runs on capped shared compute (5–15s ArrowFlight/Hudi read latency and concurrency timeouts during hourly materialization) and bundling `hopsworks` inside Streamlit Cloud bloats build time and RAM (690 MB–2.7 GB cap). Storage quota (`<150 MB` used vs. multi-GB capacity) was not the bottleneck—compute latency and runtime memory were.
+    2. *Hourly bot commits directly to `main` (`B3`):* Rejected because ~720 bot commits/month drown out engineering history, cause recurring local `git pull` conflicts, and bloat `.git` with daily binary PNG diffs.
+
+## ADR-013: Rubric-Complete Agent Contracts, Schema v2 & Cooldown-Guarded Drift Retraining
+- **Date:** 2026-12-26
+- **Status:** Accepted
+- **Decisions:**
+  1. **Multi-Audience Alerts:** Alert Agent prompts and deterministic fallbacks emit explicit guidance for **General Public**, **Sensitive Groups**, and **Outdoor Workers**.
+  2. **News-Style Broadcast Reports:** Report Agent switched from terse technical bullets to 2-paragraph broadcast prose with explicit datelines and `report_trigger` provenance (`alert_triggered` vs. `daily_schedule`).
+  3. **Granular Audit Schemas (Hopsworks v2):** Bumped `agent_call_logs` (adding `prompt_preview`) and `drift_logs` (per-metric event rows with `time, metric, drift_type, score, threshold, status, action_taken`) to Feature Group `version=2` to prevent Hudi schema conflicts with v1 tables.
+  4. **Automated Drift Retraining with Cooldown & Zero-PAT Auth:** Wired `hourly_pipeline.yml` to dispatch `daily_retrain.yml` using GitHub's built-in ephemeral `${{ github.token }}` scoped to `permissions: actions: write`, gated by a 20-hour cooldown check against the most recent workflow run to prevent runaway hourly retraining during persistent synoptic weather systems. *Rejected alternative:* storing a long-lived Personal Access Token (`PAT`) in `.env` or GitHub Secrets (GitHub disallows custom `GITHUB_*` secret names, and same-repo `workflow_dispatch` is natively permitted via the built-in short-lived `GITHUB_TOKEN`, eliminating secret rotation risk and unnecessary env clutter).

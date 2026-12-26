@@ -36,7 +36,6 @@ def compute_psi(reference: np.ndarray, recent: np.ndarray, bins: int = 10) -> fl
     ref_counts, _ = np.histogram(ref, bins=edges)
     rec_counts, _ = np.histogram(rec, bins=edges)
 
-    # Laplace smoothing prevents empty deciles on 168h autocorrelated weather windows from exploding log(p/q)
     n_bins = len(ref_counts)
     ref_pct = (ref_counts + 1.0) / (len(ref) + n_bins)
     rec_pct = (rec_counts + 1.0) / (len(rec) + n_bins)
@@ -50,7 +49,7 @@ def _select_seasonal_reference(
     window_days: int = 30,
     min_rows: int = 200,
 ) -> tuple[pd.DataFrame, str]:
-    """Match reference rows to the same calendar season (circular DOY +/- window_days) to avoid seasonal false drift."""
+    """Match reference rows to the same calendar season (circular DOY +/- window_days)."""
     ref_ts = pd.to_datetime(ref_df["timestamp"], utc=True)
     rec_ts = pd.to_datetime(recent_df["timestamp"], utc=True)
 
@@ -120,7 +119,6 @@ def evaluate_city_data_drift(
             "recent_mean": round(float(np.mean(rec_vals)), 2),
         }
 
-    # Require multi-feature or extreme single-feature shift to declare critical drift
     if max_psi >= psi_critical and len(drifted) >= 2:
         status = "CRITICAL_DRIFT"
     elif drifted:
@@ -147,11 +145,11 @@ def evaluate_model_drift(
 ) -> dict[str, Any]:
     """Check realized prediction error from mature forecast_ledger rows vs validation RMSE."""
     if ledger_df is None or ledger_df.empty or "city" not in ledger_df.columns:
-        return {"status": "AWAITING_MATURE_FORECASTS", "realized_pairs": 0, "degraded_metrics": []}
+        return {"status": "AWAITING_MATURE_FORECASTS", "realized_pairs": 0, "degraded_metrics": [], "metrics": {}}
 
     sub_led = ledger_df[ledger_df["city"] == city_key].copy()
     if sub_led.empty or "target_timestamp_epoch" not in sub_led.columns:
-        return {"status": "AWAITING_MATURE_FORECASTS", "realized_pairs": 0, "degraded_metrics": []}
+        return {"status": "AWAITING_MATURE_FORECASTS", "realized_pairs": 0, "degraded_metrics": [], "metrics": {}}
 
     obs = city_df[["timestamp_epoch", "aqi", "temperature_c", "humidity_pct"]].dropna().copy()
     merged = pd.merge(sub_led, obs, left_on="target_timestamp_epoch", right_on="timestamp_epoch", how="inner")
@@ -160,6 +158,7 @@ def evaluate_model_drift(
             "status": "AWAITING_MATURE_FORECASTS",
             "realized_pairs": int(len(merged)),
             "degraded_metrics": [],
+            "metrics": {},
         }
 
     degraded: list[str] = []
@@ -204,7 +203,7 @@ def run_drift_agent(
     ledger_df: pd.DataFrame | None = None,
     tournament_summary: dict[str, Any] | None = None,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    """Execute data & model drift checks for every city and return Hopsworks drift_logs records."""
+    """Execute data & model drift checks per city and emit granular per-metric drift_logs records."""
     drift_cfg = thresholds.get("drift", {})
     psi_warn = float(drift_cfg.get("psi_warning", 0.20))
     psi_crit = float(drift_cfg.get("psi_critical", 0.35))
@@ -233,7 +232,6 @@ def run_drift_agent(
             rmse_degradation_ratio=rmse_ratio,
         )
 
-        # Recommend retraining on model degradation OR severe multi-feature seasonal shift
         retrain_recommended = (
             model_drift["status"] == "DEGRADED"
             or (data_drift["status"] == "CRITICAL_DRIFT" and len(data_drift["drifted_features"]) >= 3)
@@ -248,6 +246,65 @@ def run_drift_agent(
             )
         )
 
+        city_events: list[dict[str, Any]] = []
+        for feat, chk in data_drift.get("feature_checks", {}).items():
+            psi_val = float(chk["psi"])
+            ev_status = "CRITICAL_DRIFT" if psi_val >= psi_crit else ("DRIFT_WARNING" if chk["drifted"] else "HEALTHY")
+            ev_thresh = psi_crit if psi_val >= psi_crit else psi_warn
+            action = (
+                "dispatch_retrain_with_cooldown"
+                if (retrain_recommended and chk["drifted"])
+                else ("alert_team_monitor" if chk["drifted"] else "no_action")
+            )
+            city_events.append(
+                {
+                    "event_id": f"drift_{city_key}_data_{feat}_{uuid.uuid4().hex[:6]}",
+                    "city": city_key,
+                    "timestamp": ts,
+                    "metric": feat,
+                    "drift_type": "data_drift_psi",
+                    "score": psi_val,
+                    "threshold": ev_thresh,
+                    "status": ev_status,
+                    "retrain_recommended": bool(retrain_recommended and chk["drifted"]),
+                    "action_taken": action,
+                }
+            )
+
+        if model_drift.get("metrics"):
+            for m_col, m_eval in model_drift["metrics"].items():
+                ratio_val = float(m_eval["rmse_ratio"]) if m_eval["rmse_ratio"] is not None else 0.0
+                city_events.append(
+                    {
+                        "event_id": f"drift_{city_key}_model_{m_col}_{uuid.uuid4().hex[:6]}",
+                        "city": city_key,
+                        "timestamp": ts,
+                        "metric": m_col,
+                        "drift_type": "model_drift_rmse_ratio",
+                        "score": ratio_val,
+                        "threshold": rmse_ratio,
+                        "status": "DEGRADED" if m_eval["degraded"] else "HEALTHY",
+                        "retrain_recommended": bool(m_eval["degraded"]),
+                        "action_taken": "dispatch_retrain_with_cooldown" if m_eval["degraded"] else "no_action",
+                    }
+                )
+        else:
+            city_events.append(
+                {
+                    "event_id": f"drift_{city_key}_model_all_{uuid.uuid4().hex[:6]}",
+                    "city": city_key,
+                    "timestamp": ts,
+                    "metric": "all_targets",
+                    "drift_type": "model_drift_rmse_ratio",
+                    "score": 0.0,
+                    "threshold": rmse_ratio,
+                    "status": model_drift["status"],
+                    "retrain_recommended": False,
+                    "action_taken": "awaiting_24h_ground_truth",
+                }
+            )
+
+        drift_log_rows.extend(city_events)
         drift_results[city_key] = {
             "city": city_key,
             "checked_at_utc": ts,
@@ -255,21 +312,7 @@ def run_drift_agent(
             "model_drift": model_drift,
             "retrain_recommended": retrain_recommended,
             "action_reason": reason,
+            "events": city_events,
         }
-
-        drift_log_rows.append(
-            {
-                "event_id": f"drift_{city_key}_{uuid.uuid4().hex[:8]}",
-                "city": city_key,
-                "timestamp": ts,
-                "data_drift_status": data_drift["status"],
-                "max_psi": float(data_drift["max_psi"]),
-                "drifted_features": ",".join(data_drift["drifted_features"]),
-                "model_drift_status": model_drift["status"],
-                "realized_forecast_pairs": int(model_drift["realized_pairs"]),
-                "retrain_recommended": bool(retrain_recommended),
-                "action_reason": reason[:300],
-            }
-        )
 
     return drift_results, drift_log_rows

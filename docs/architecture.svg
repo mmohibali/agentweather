@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 612" width="1120" height="612">
+  <defs>
+    <linearGradient id="canvasBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0A1019" />
+      <stop offset="55%" stop-color="#070A0F" />
+      <stop offset="100%" stop-color="#0C111B" />
+    </linearGradient>
+    <linearGradient id="panelBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#111824" />
+      <stop offset="100%" stop-color="#0E131D" />
+    </linearGradient>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#38BDF8" />
+    </marker>
+    <marker id="arrowMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#64748B" />
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#F59E0B" />
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#34D399" />
+    </marker>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "IBM Plex Sans", sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "IBM Plex Mono", monospace; }
+      .kicker { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; fill: #7E8C9E; }
+      .title { font-size: 13px; font-weight: 700; fill: #F0F4F8; }
+      .body { font-size: 11px; fill: #C2CCD8; }
+      .sub { font-size: 10px; fill: #7E8C9E; }
+    </style>
+  </defs>
+
+  
+  <rect x="0.5" y="0.5" width="1119" height="611" rx="14" fill="url(#canvasBg)" stroke="rgba(255,255,255,0.09)" />
+
+  
+  <circle cx="36" cy="30" r="4.5" fill="#38BDF8" />
+  <text x="50" y="34" class="sans" font-size="14" font-weight="700" fill="#F0F4F8">AgentWeather — Serverless Multi-City ML &amp; Agentic Architecture</text>
+  <rect x="876" y="18" width="216" height="24" rx="12" fill="rgba(56,189,248,0.10)" stroke="rgba(56,189,248,0.35)" />
+  <text x="984" y="34" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#38BDF8">Karachi · Lahore · London</text>
+
+  
+  <rect x="28" y="58" width="194" height="66" rx="10" fill="url(#panelBg)" stroke="rgba(255,255,255,0.09)" />
+  <rect x="28" y="58" width="3.5" height="66" rx="2" fill="#38BDF8" />
+  <text x="44" y="81" class="sans title">Open-Meteo</text>
+  <text x="44" y="99" class="mono sub">2-Yr Archive + Live</text>
+  <text x="44" y="114" class="sub sans">Weather &amp; Pollutants</text>
+
+  <rect x="234" y="58" width="194" height="66" rx="10" fill="url(#panelBg)" stroke="rgba(255,255,255,0.09)" />
+  <rect x="234" y="58" width="3.5" height="66" rx="2" fill="#38BDF8" />
+  <text x="250" y="81" class="sans title">OpenWeather API</text>
+  <text x="250" y="99" class="mono sub">Hourly Live Fusion</text>
+  <text x="250" y="114" class="sub sans">Met Cross-Check</text>
+
+  <rect x="440" y="58" width="194" height="66" rx="10" fill="url(#panelBg)" stroke="rgba(255,255,255,0.09)" />
+  <rect x="440" y="58" width="3.5" height="66" rx="2" fill="#E07A5F" />
+  <text x="456" y="81" class="sans title">AQICN (WAQI)</text>
+  <text x="456" y="99" class="mono sub">Freshness-Gated AQI</text>
+  <text x="456" y="114" class="sub sans">Stale Station Filter</text>
+
+  <line x1="634" y1="91" x2="672" y2="91" stroke="#38BDF8" stroke-width="1.6" marker-end="url(#arrowCyan)" />
+
+  <rect x="676" y="58" width="416" height="66" rx="10" fill="url(#panelBg)" stroke="rgba(56,189,248,0.32)" />
+  <text x="694" y="80" class="sans title">UTC Alignment · Physical Bounds · Tiered Imputation</text>
+  <text x="694" y="98" class="mono body" fill="#C2CCD8">1h UTC Grid · Log-Space AQI · Circular Sin/Cos Wind</text>
+  <text x="694" y="114" class="mono sub">113 Leak-Free Features · 24h Shifted Targets · Inference Tail</text>
+
+  
+  <line x1="884" y1="124" x2="884" y2="156" stroke="#38BDF8" stroke-width="1.6" marker-end="url(#arrowCyan)" />
+
+  
+  <rect x="28" y="160" width="1064" height="96" rx="12" fill="url(#panelBg)" stroke="rgba(56,189,248,0.40)" stroke-width="1.2" />
+  <rect x="28" y="160" width="1064" height="3" rx="1.5" fill="#38BDF8" />
+  <text x="46" y="184" class="mono kicker" fill="#38BDF8">HOPSWORKS SERVERLESS FEATURE STORE &amp; MODEL REGISTRY</text>
+  <text x="1074" y="184" text-anchor="end" class="mono sub">Apache Hudi Offline Store · eu-west.cloud.hopsworks.ai</text>
+
+  <rect x="46" y="196" width="644" height="46" rx="8" fill="#141B29" stroke="rgba(255,255,255,0.08)" />
+  <text x="60" y="214" class="sans" font-size="11" font-weight="600" fill="#F0F4F8">5 Materialized Feature Groups</text>
+  <text x="60" y="232" class="mono" font-size="10.2" fill="#94A3B8">raw_observations · weather_features · forecast_ledger · agent_call_logs (v2) · drift_logs (v2)</text>
+
+  <rect x="704" y="196" width="370" height="46" rx="8" fill="#141B29" stroke="rgba(255,255,255,0.08)" />
+  <text x="718" y="214" class="sans" font-size="11" font-weight="600" fill="#F0F4F8">Model Registry (3 Versioned Bundles)</text>
+  <text x="718" y="232" class="mono" font-size="10.2" fill="#34D399">Champion / Challenger Gate · Karachi · Lahore · London</text>
+
+  
+  <line x1="230" y1="260" x2="230" y2="290" stroke="#64748B" stroke-width="1.6" marker-start="url(#arrowMuted)" marker-end="url(#arrowMuted)" />
+  <text x="242" y="279" class="mono sub">Read Features / Promote Champions</text>
+
+  <line x1="799" y1="260" x2="799" y2="290" stroke="#38BDF8" stroke-width="1.6" marker-start="url(#arrowCyan)" marker-end="url(#arrowCyan)" />
+  <text x="811" y="279" class="mono sub">Load Models / Persist Ledger &amp; v2 Logs</text>
+
+  
+  
+  <rect x="28" y="294" width="404" height="172" rx="12" fill="url(#panelBg)" stroke="rgba(255,255,255,0.10)" />
+  <text x="44" y="317" class="mono kicker">DAILY / DRIFT RETRAINING</text>
+  <rect x="330" y="304" width="86" height="19" rx="9" fill="rgba(52,211,153,0.12)" stroke="rgba(52,211,153,0.4)" />
+  <text x="373" y="317" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#34D399">02:30 UTC</text>
+  <text x="44" y="335" class="sans" font-size="11" fill="#C2CCD8">5-Family Chronological Tournament (70 / 15 / 15)</text>
+
+  
+  <rect x="44" y="348" width="118" height="28" rx="6" fill="#141B29" stroke="rgba(255,255,255,0.08)" />
+  <text x="103" y="366" text-anchor="middle" class="mono" font-size="10.5" fill="#F0F4F8">SARIMAX</text>
+  <rect x="171" y="348" width="118" height="28" rx="6" fill="#141B29" stroke="rgba(255,255,255,0.08)" />
+  <text x="230" y="366" text-anchor="middle" class="mono" font-size="10.5" fill="#F0F4F8">Ridge / Logit</text>
+  <rect x="298" y="348" width="118" height="28" rx="6" fill="#141B29" stroke="rgba(255,255,255,0.08)" />
+  <text x="357" y="366" text-anchor="middle" class="mono" font-size="10.5" fill="#F0F4F8">Random Forest</text>
+
+  <rect x="44" y="384" width="118" height="28" rx="6" fill="#141B29" stroke="rgba(56,189,248,0.35)" />
+  <text x="103" y="402" text-anchor="middle" class="mono" font-size="10.5" fill="#38BDF8">LightGBM</text>
+  <rect x="171" y="384" width="118" height="28" rx="6" fill="#141B29" stroke="rgba(224,122,95,0.35)" />
+  <text x="230" y="402" text-anchor="middle" class="mono" font-size="10.5" fill="#E07A5F">PyTorch LSTM</text>
+  <rect x="298" y="384" width="118" height="28" rx="6" fill="#141B29" stroke="rgba(255,255,255,0.08)" />
+  <text x="357" y="402" text-anchor="middle" class="mono" font-size="10.5" fill="#94A3B8">24h Baseline</text>
+
+  <rect x="44" y="422" width="372" height="30" rx="7" fill="rgba(52,211,153,0.08)" stroke="rgba(52,211,153,0.28)" />
+  <text x="230" y="441" text-anchor="middle" class="mono" font-size="10.2" fill="#34D399">TreeSHAP / LinearSHAP + LIME · Val RMSE Promotion Gate</text>
+
+  
+  <line x1="504" y1="380" x2="436" y2="380" stroke="#F59E0B" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrowAmber)" />
+  <text x="469" y="368" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#F59E0B">Drift</text>
+  <text x="469" y="396" text-anchor="middle" class="mono" font-size="9" fill="#7E8C9E">20h Gate</text>
+
+  
+  <rect x="506" y="294" width="586" height="172" rx="12" fill="url(#panelBg)" stroke="rgba(255,255,255,0.10)" />
+  <text x="522" y="317" class="mono kicker">HOURLY GITHUB ACTIONS · LANGGRAPH 4-AGENT STATEGRAPH</text>
+  <rect x="988" y="304" width="88" height="19" rx="9" fill="rgba(56,189,248,0.12)" stroke="rgba(56,189,248,0.4)" />
+  <text x="1032" y="317" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#38BDF8">:10 HOURLY</text>
+
+  
+  <rect x="522" y="336" width="124" height="76" rx="8" fill="#141B29" stroke="rgba(56,189,248,0.4)" />
+  <rect x="522" y="336" width="3.5" height="76" rx="2" fill="#38BDF8" />
+  <text x="534" y="357" class="sans" font-size="11.5" font-weight="700" fill="#F0F4F8">1. Forecast</text>
+  <text x="534" y="376" class="mono" font-size="10" fill="#38BDF8">27 Targets</text>
+  <text x="534" y="394" class="sans sub">24h Curves</text>
+
+  <line x1="646" y1="374" x2="661" y2="374" stroke="#64748B" stroke-width="1.4" marker-end="url(#arrowMuted)" />
+
+  <rect x="665" y="336" width="124" height="76" rx="8" fill="#141B29" stroke="rgba(245,158,11,0.4)" />
+  <rect x="665" y="336" width="3.5" height="76" rx="2" fill="#F59E0B" />
+  <text x="677" y="357" class="sans" font-size="11.5" font-weight="700" fill="#F0F4F8">2. Alert</text>
+  <text x="677" y="376" class="mono" font-size="10" fill="#F59E0B">Fixed Rules</text>
+  <text x="677" y="394" class="sans sub">3 Audiences</text>
+
+  <line x1="789" y1="374" x2="804" y2="374" stroke="#64748B" stroke-width="1.4" marker-end="url(#arrowMuted)" />
+
+  <rect x="808" y="336" width="124" height="76" rx="8" fill="#141B29" stroke="rgba(224,122,95,0.45)" />
+  <rect x="808" y="336" width="3.5" height="76" rx="2" fill="#E07A5F" />
+  <text x="820" y="357" class="sans" font-size="11.5" font-weight="700" fill="#F0F4F8">3. Drift</text>
+  <text x="820" y="376" class="mono" font-size="10" fill="#E07A5F">DOY ±30d PSI</text>
+  <text x="820" y="394" class="sans sub">Model RMSE</text>
+
+  <line x1="932" y1="374" x2="947" y2="374" stroke="#64748B" stroke-width="1.4" marker-end="url(#arrowMuted)" />
+
+  <rect x="951" y="336" width="125" height="76" rx="8" fill="#141B29" stroke="rgba(52,211,153,0.4)" />
+  <rect x="951" y="336" width="3.5" height="76" rx="2" fill="#34D399" />
+  <text x="963" y="357" class="sans" font-size="11.5" font-weight="700" fill="#F0F4F8">4. Report</text>
+  <text x="963" y="376" class="mono" font-size="10" fill="#34D399">News Desk</text>
+  <text x="963" y="394" class="sans sub">SHAP Ground</text>
+
+  
+  <rect x="522" y="422" width="554" height="30" rx="7" fill="rgba(56,189,248,0.08)" stroke="rgba(56,189,248,0.28)" />
+  <text x="799" y="441" text-anchor="middle" class="mono" font-size="10.2" fill="#C2CCD8">Groq Failover:  openai/gpt-oss-120b  →  openai/gpt-oss-20b  →  Deterministic Fallback</text>
+
+  
+  <line x1="230" y1="466" x2="230" y2="500" stroke="#34D399" stroke-width="1.6" marker-end="url(#arrowGreen)" />
+  <polyline points="799,466 799,486 410,486 410,500" fill="none" stroke="#34D399" stroke-width="1.6" marker-end="url(#arrowGreen)" />
+
+  
+  <rect x="28" y="504" width="468" height="84" rx="12" fill="url(#panelBg)" stroke="rgba(52,211,153,0.42)" />
+  <rect x="28" y="504" width="3.5" height="84" rx="2" fill="#34D399" />
+  <text x="46" y="527" class="mono kicker" fill="#34D399">SINGLE-COMMIT ORPHAN live-data BRANCH</text>
+  <text x="46" y="549" class="mono" font-size="10.5" fill="#F0F4F8">latest_run.json · tournament · explainability · eda</text>
+  <text x="46" y="570" class="sans sub">Force-pushed by CI · Zero main bot commits · Zero Hopsworks read latency</text>
+
+  
+  <line x1="496" y1="546" x2="554" y2="546" stroke="#34D399" stroke-width="1.8" marker-end="url(#arrowGreen)" />
+  <text x="525" y="537" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#34D399">HTTPS</text>
+  <text x="525" y="562" text-anchor="middle" class="mono" font-size="9" fill="#7E8C9E">&lt;200ms</text>
+
+  <rect x="558" y="504" width="534" height="84" rx="12" fill="url(#panelBg)" stroke="rgba(56,189,248,0.45)" />
+  <rect x="558" y="504" width="3.5" height="84" rx="2" fill="#38BDF8" />
+  <text x="576" y="527" class="mono kicker" fill="#38BDF8">STREAMLIT OPERATIONAL CONSOLE (STREAMLIT CLOUD)</text>
+  <rect x="974" y="514" width="102" height="19" rx="9" fill="rgba(56,189,248,0.12)" stroke="rgba(56,189,248,0.4)" />
+  <text x="1025" y="527" text-anchor="middle" class="mono" font-size="9.5" font-weight="600" fill="#38BDF8">UI-ONLY DEPS</text>
+  <text x="576" y="549" class="sans" font-size="11" fill="#F0F4F8">6 Views: Overview · Forecast · Agent Ops · Tournament · SHAP/LIME · Drift/EDA</text>
+  <text x="576" y="570" class="sans sub">Apache ECharts 6.1 · PyDeck 3-City Map · Base64 SVG Instruments · Local Fallback</text>
+</svg>
