@@ -132,3 +132,26 @@ Timestamped record of unit tests, live API audits, backfill statistics, model be
   - **Karachi:** `max_psi = 1.1909` (down from 6.1466 raw; Temp `0.0830` & Humidity `0.1348` healthy; shifted on AQI/wind/pressure).
   - **Lahore:** `max_psi = 0.7717` (down from 5.6850 raw; Wind `0.0282` healthy; shifted on AQI/temp/humidity/pressure).
   - **London:** `max_psi = 1.7120` (down from 3.6732 raw; captures active Atlantic low-pressure anomaly at `1000.06 hPa` vs `1014.53 hPa` baseline).
+  
+  ---
+
+## 6. Streamlit Operational Console & GitHub Actions CI/CD
+- **Timestamp (PKT):** 2026-12-26 00:30 PKT
+- **Branch:** `feat/dashboard-and-cicd`
+- **Unit & Artifact Contract Tests:** `pytest -v` — **22 / 22 passed, 0 warnings**
+- **Dashboard Visual QA (`http://localhost:8501`):**
+  - Audited all 5 tabs across Karachi, Lahore, and London (`24h Forecast & Alerts`, `Agent Briefings & Logs`, `Model Tournament`, `SHAP & LIME Explainability`, `EDA & Drift Monitor`).
+  - Resolved metric value truncation (`8.5 k...`, `CRITICAL...`, `AWAITING...`), vertical Plotly x-axis ticks, duplicate Tab 2 subheading, and CORS startup notice.
+- **GitHub Actions Workflows Configured:** `ci_tests.yml` (push/PR pytest), `hourly_pipeline.yml` (stateless hourly ingest + 4-agent LangGraph refresh), and `daily_retrain.yml` (daily 5-family Champion/Challenger retrain).
+
+---
+
+## 7. Console Redesign, v2 Rubric Hardening & Dependency Split
+- **Timestamp (PKT):** 2026-12-26 05:30 PKT
+- **Branch:** `feat/dashboard-and-cicd`
+- **Automated Verification:** `pytest -v` — **22 / 22 passed, 0 warnings** (`Streamlit 1.69.0`)
+- **Hopsworks v2 Persistence:** `forecast_ledger` (3 rows), `agent_call_logs` v2 (6 rows with `prompt_preview`, 0 live failures), and `drift_logs` v2 (18 granular per-metric event rows) materialized cleanly.
+- **Dashboard Visual QA (`http://localhost:8501`):**
+  - Audited all 6 redesigned views (`Overview`, `Forecast & Broadcast`, `Agent Ops`, `Model Tournament`, `SHAP & LIME`, `Drift & EDA`) across Karachi, Lahore, and London.
+  - Resolved SVG sanitization (base64 data URIs), single-click segmented navigation (`_stable_segmented`), zero-scroll compact sidebar, 3-city PyDeck framing (`zoom=1.35` with arcs), full-bleed AQI/Wind hero cards, inner-labeled donut counts, and Karachi PSI threshold separation.
+- **Packaging & Documentation:** Split `requirements.txt` (UI-only) from `requirements-pipeline.txt` (ML/CI); added `docs/architecture.svg`, `REPORT.md`, and final `README.md`.
