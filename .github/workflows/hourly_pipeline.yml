@@ -1,0 +1,104 @@
+name: Hourly — Data Ingest & 4-Agent Forecast
+
+on:
+  schedule:
+    - cron: "10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: hourly-pipeline
+  cancel-in-progress: false
+
+jobs:
+  hourly-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      HOPSWORKS_HOST: ${{ secrets.HOPSWORKS_HOST }}
+      HOPSWORKS_PROJECT_NAME: ${{ secrets.HOPSWORKS_PROJECT_NAME }}
+      HOPSWORKS_API_KEY: ${{ secrets.HOPSWORKS_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      GROQ_PRIMARY_MODEL: openai/gpt-oss-120b
+      GROQ_FALLBACK_MODEL: openai/gpt-oss-20b
+      OPENWEATHER_API_KEY: ${{ secrets.OPENWEATHER_API_KEY }}
+      AQICN_API_KEY: ${{ secrets.AQICN_API_KEY }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: requirements-pipeline.txt
+
+      - name: Install pipeline dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-pipeline.txt
+          pip install -e .
+
+      - name: Run stateless hourly multi-source ingestion to Hopsworks
+        run: python scripts/hourly_ingest.py
+
+      - name: Run 4-agent LangGraph pipeline (Forecast, Alert, Drift, Report)
+        run: python scripts/run_agents.py --from-hopsworks --persist-hopsworks
+
+      - name: Publish single-commit snapshot to orphan live-data branch
+        run: |
+          rm -rf /tmp/live_stage && mkdir -p /tmp/live_stage
+          if git fetch origin live-data --depth=1 2>/dev/null; then
+            git archive origin/live-data | tar -x -C /tmp/live_stage
+          fi
+          mkdir -p /tmp/live_stage/explainability
+          [ -f /tmp/live_stage/tournament_summary.json ] || cp artifacts/models/tournament_summary.json /tmp/live_stage/
+          [ -f /tmp/live_stage/explainability_summary.json ] || cp artifacts/explainability/explainability_summary.json /tmp/live_stage/
+          [ -f /tmp/live_stage/eda_summary.json ] || cp artifacts/eda/eda_summary.json /tmp/live_stage/
+          cp artifacts/agents/latest_run.json /tmp/live_stage/latest_run.json
+
+          cd /tmp/live_stage
+          git init -b live-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "data(hourly): refresh 24h forecasts, alerts, drift, and briefings"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git push --force origin live-data
+
+      - name: Dispatch drift-triggered retraining (20h cooldown guard)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - << 'EOF'
+          import json, os, subprocess
+          from datetime import datetime, timezone
+
+          snap = json.loads(open("artifacts/agents/latest_run.json", encoding="utf-8").read())
+          if not snap.get("any_retrain_recommended"):
+              print("No retraining recommended; skipping dispatch.")
+              raise SystemExit(0)
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          runs_raw = subprocess.check_output(
+              ["gh", "api", f"repos/{repo}/actions/workflows/daily_retrain.yml/runs?per_page=1"],
+              text=True,
+          )
+          runs = json.loads(runs_raw).get("workflow_runs", [])
+          if runs:
+              last_ts = datetime.fromisoformat(runs[0]["created_at"].replace("Z", "+00:00"))
+              age_hours = (datetime.now(timezone.utc) - last_ts).total_seconds() / 3600.0
+              if age_hours < 20.0:
+                  print(f"Retrain cooldown active (last run {age_hours:.1f}h ago < 20h); skipping dispatch.")
+                  raise SystemExit(0)
+
+          print("Drift threshold exceeded and cooldown clear — dispatching daily_retrain.yml.")
+          subprocess.check_call(
+              ["gh", "workflow", "run", "daily_retrain.yml", "--ref", "main", "-f", "trigger_reason=drift_agent"]
+          )
+          EOF
