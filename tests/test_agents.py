@@ -7,7 +7,12 @@ import numpy as np
 import pandas as pd
 
 from agentweather.agents.alert_agent import evaluate_metric_hazards, run_alert_agent
-from agentweather.agents.drift_agent import compute_psi, evaluate_city_data_drift
+from agentweather.agents.drift_agent import (
+    compute_psi,
+    evaluate_city_data_drift,
+    evaluate_model_drift,
+    run_drift_agent,
+)
 from agentweather.agents.graph import build_agent_graph
 from agentweather.agents.llm import GroqLLMClient
 from agentweather.config import load_cities, load_thresholds
@@ -41,7 +46,7 @@ def test_psi_and_data_drift_detect_synthetic_shift():
     shifted_recent = rng.normal(95.0, 12.0, size=168)
 
     assert compute_psi(ref, clean_recent) < 0.20
-    assert compute_psi(ref, shifted_recent) > 0.35
+    assert compute_psi(ref, shifted_recent) > 0.50
 
     ts = pd.date_range("2026-01-01", periods=600, freq="h", tz="UTC")
     df = pd.DataFrame(
@@ -58,6 +63,10 @@ def test_psi_and_data_drift_detect_synthetic_shift():
     res = evaluate_city_data_drift(df, recent_hours=168)
     assert {"aqi", "temperature_c"}.issubset(set(res["drifted_features"]))
     assert res["status"] == "CRITICAL_DRIFT"
+    overlay = res["feature_checks"]["aqi"]["distribution_overlay"]
+    assert len(overlay["bin_labels"]) == 5
+    assert len(overlay["ref_pct"]) == 5
+    assert len(overlay["recent_pct"]) == 5
 
 
 def test_seasonal_reference_avoids_summer_vs_winter_false_drift():
@@ -83,6 +92,115 @@ def test_seasonal_reference_avoids_summer_vs_winter_false_drift():
     assert res["reference_mode"] == "seasonal_doy_pm30d"
     assert res["feature_checks"]["temperature_c"]["psi"] < 0.25
     assert res["status"] == "HEALTHY"
+
+
+def test_drift_agent_reads_nested_pipeline_config_and_surfaces_early_realized_pairs():
+    thresholds = load_thresholds()
+    cities = {"lahore": load_cities()["lahore"]}
+    rng = np.random.default_rng(11)
+    ts = pd.date_range("2026-12-01", periods=450, freq="h", tz="UTC")
+    epochs = (ts.astype("int64") // 10**9).astype("int64")
+
+    cdf = pd.DataFrame(
+        {
+            "city": "lahore",
+            "timestamp": ts,
+            "timestamp_epoch": epochs,
+            "aqi": rng.normal(180, 12, 450),
+            "temperature_c": rng.normal(14, 2, 450),
+            "precipitation_mm": np.zeros(450),
+            "humidity_pct": rng.normal(75, 5, 450),
+            "uv_index": np.full(450, 2.0),
+            "wind_speed_kmh": rng.normal(5, 1, 450),
+            "surface_pressure_hpa": rng.normal(1012, 2, 450),
+        }
+    )
+
+    # 3 mature forecast pairs (with 1 duplicate target epoch to test deduplication)
+    ledger = pd.DataFrame(
+        [
+            {
+                "city": "lahore",
+                "forecast_made_at": "2026-12-18T00:00:00+00:00",
+                "target_timestamp_epoch": int(epochs[440]),
+                "pred_aqi": 190.0,
+                "pred_temperature_c": 14.5,
+                "pred_precipitation_mm": 0.0,
+                "pred_humidity_pct": 74.0,
+                "pred_uv_index": 2.1,
+                "pred_wind_speed_kmh": 5.2,
+            },
+            {
+                "city": "lahore",
+                "forecast_made_at": "2026-12-18T00:30:00+00:00",
+                "target_timestamp_epoch": int(epochs[440]),  # newer duplicate
+                "pred_aqi": 182.0,
+                "pred_temperature_c": 14.2,
+                "pred_precipitation_mm": 0.0,
+                "pred_humidity_pct": 75.0,
+                "pred_uv_index": 2.0,
+                "pred_wind_speed_kmh": 5.0,
+            },
+            {
+                "city": "lahore",
+                "forecast_made_at": "2026-12-18T01:00:00+00:00",
+                "target_timestamp_epoch": int(epochs[441]),
+                "pred_aqi": 179.0,
+                "pred_temperature_c": 13.8,
+                "pred_precipitation_mm": 0.0,
+                "pred_humidity_pct": 76.0,
+                "pred_uv_index": 2.0,
+                "pred_wind_speed_kmh": 4.9,
+            },
+            {
+                "city": "lahore",
+                "forecast_made_at": "2026-12-18T02:00:00+00:00",
+                "target_timestamp_epoch": int(epochs[442]),
+                "pred_aqi": 184.0,
+                "pred_temperature_c": 14.1,
+                "pred_precipitation_mm": 0.0,
+                "pred_humidity_pct": 73.0,
+                "pred_uv_index": 1.9,
+                "pred_wind_speed_kmh": 5.1,
+            },
+        ]
+    )
+
+    tour_summary = {
+        "cities": {
+            "lahore": {
+                "metrics": {
+                    "aqi": {"champion_model": "lightgbm", "candidates": {"lightgbm": {"val": {"rmse": 25.0, "mae": 18.0}}}},
+                    "temperature_c": {"champion_model": "ridge", "candidates": {"ridge": {"val": {"rmse": 1.3, "mae": 0.9}}}},
+                }
+            }
+        }
+    }
+
+    drift_res, _ = run_drift_agent(cdf, cities, thresholds, ledger_df=ledger, tournament_summary=tour_summary)
+    dd = drift_res["lahore"]["data_drift"]
+    md = drift_res["lahore"]["model_drift"]
+
+    assert dd["psi_warning_threshold"] == thresholds["pipeline"]["drift"]["psi_warning"]
+    assert dd["psi_critical_threshold"] == thresholds["pipeline"]["drift"]["psi_critical"]
+    assert md["realized_pairs"] == 3
+    assert md["status"] == "COLLECTING_BASELINE"
+    assert md["degraded_metrics"] == []
+    assert "aqi" in md["metrics"] and "temperature_c" in md["metrics"] and "wind_speed_kmh" in md["metrics"]
+    assert len(md["realized_history"]) == 3
+    assert len(md["rolling_error"]) == 3
+
+    # Verify degradation triggers once >= min_realized_pairs is satisfied
+    full_eval = evaluate_model_drift(
+        city_key="lahore",
+        city_df=cdf,
+        ledger_df=ledger.assign(pred_aqi=999.0),
+        tournament_city_report=tour_summary["cities"]["lahore"],
+        rmse_degradation_ratio=1.35,
+        min_realized_pairs=3,
+    )
+    assert full_eval["status"] == "DEGRADED"
+    assert "aqi" in full_eval["degraded_metrics"]
 
 
 def test_llm_failure_injection_triggers_safe_deterministic_fallback(monkeypatch):
@@ -128,7 +246,6 @@ def test_end_to_end_langgraph_orchestration_with_mocked_llm(tmp_path: Path, monk
     cities = {"karachi": load_cities()["karachi"]}
     thresholds = load_thresholds()
 
-    # Build minimal persistence bundle on disk
     bundle = {
         "city": "karachi",
         "trained_at_utc": "2026-12-24T00:00:00+00:00",

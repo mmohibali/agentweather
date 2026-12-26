@@ -13,6 +13,7 @@ hazards:
     high_emergency: 44.0
     low_advisory: 5.0
     low_warning: 0.0
+    low_emergency: -5.0
   precipitation_mm:
     unit: "mm/h"
     advisory: 5.0      # Moderate rain
@@ -24,8 +25,9 @@ hazards:
     warning: 90.0
   humidity_pct:
     unit: "%"
-    high_advisory: 80.0
-    high_warning: 90.0
+    high_advisory: 90.0   # Dense fog / muggy threshold (avoids normal maritime nights)
+    high_warning: 95.0    # Heavy radiation fog / low visibility
+    high_emergency: 99.0  # Extreme zero-visibility fog
     low_advisory: 20.0
   uv_index:
     unit: "UV Index"
@@ -46,7 +48,10 @@ pipeline:
     medium_gap_max_hours: 24
     drop_above_hours: 24
   drift:
-    psi_warning: 0.15
-    psi_critical: 0.25
-    ks_pvalue_alpha: 0.01
-    model_mae_ratio_trigger: 1.25  # Trigger retrain if rolling MAE exceeds 1.25x validation MAE
+    psi_bins: 5                    # Quintiles calibrated for autocorrelated 7-day weather windows
+    psi_warning: 0.25
+    psi_critical: 0.50
+    ks_pvalue_threshold: 0.01
+    ks_stat_min: 0.20              # Minimum KS effect size alongside p-value
+    rmse_degradation_ratio: 1.35   # Trigger retrain if live RMSE >= 1.35x validation RMSE
+    min_realized_pairs: 12         # Mature 24h pairs required before model-drift retrain gate fires
