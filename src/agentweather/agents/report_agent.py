@@ -43,20 +43,23 @@ def _deterministic_city_report(
 ) -> str:
     obs = fdata["current_observation"]
     f24 = fdata["forecast_24h"]
+    start_fmt = _fmt_utc(obs["timestamp_utc"])
     target_fmt = _fmt_utc(fdata["target_timestamp_utc"])
-    drivers_txt = ", ".join(aqi_drivers) if aqi_drivers else "recent AQI persistence and seasonal cycle"
-    temp_txt = ", ".join(temp_drivers) if temp_drivers else "current temperature and diurnal cycle"
+    aqi_txt = ", ".join(aqi_drivers) if aqi_drivers else "recent particulate persistence"
+    temp_txt = ", ".join(temp_drivers) if temp_drivers else "diurnal temperature inertia"
+    sev = adata.get("max_severity", "NONE")
     return (
-        f"### {fdata['display_name']} — 24h Meteorological Briefing\n"
-        f"- **Outlook ({target_fmt}):** US AQI **{f24['aqi']:.0f}** (currently {obs['aqi']:.0f}), "
-        f"Temperature **{f24['temperature_c']:.1f}°C** (currently {obs['temperature_c']:.1f}°C), "
-        f"Humidity **{f24['humidity_pct']:.0f}%**, Rain Probability **{f24['rain_probability_pct']:.0f}%** "
-        f"({f24['precipitation_mm']:.2f} mm/h), UV **{f24['uv_index']:.1f}**, "
-        f"Wind **{f24['wind_speed_kmh']:.1f} km/h** @ **{f24['wind_direction_deg']:.0f}°**.\n"
-        f"- **Key Model Drivers (SHAP):** AQI driven by {drivers_txt}; Temperature driven by {temp_txt}.\n"
-        f"- **Safety Status:** **{adata['max_severity']}** ({adata['active_alert_count']} active hazard flag(s)).\n"
-        f"- **System & Drift Health:** Data drift `{ddata['data_drift']['status']}` "
-        f"(max PSI={ddata['data_drift']['max_psi']}), retrain recommended: `{ddata['retrain_recommended']}`."
+        f"**{fdata['display_name'].upper()} WEATHER DESK — 24-Hour Broadcast ({start_fmt} to {target_fmt})**\n\n"
+        f"{fdata['display_name']} heads into the next 24 hours under a **{sev}** safety status. "
+        f"Air quality is projected to move from **{obs['aqi']:.0f}** to **{f24['aqi']:.0f} US AQI**, "
+        f"while temperatures shift from **{obs['temperature_c']:.1f}°C** to **{f24['temperature_c']:.1f}°C** "
+        f"with relative humidity near **{f24['humidity_pct']:.0f}%**. "
+        f"Rain chances remain at **{f24['rain_probability_pct']:.1f}%** ({f24['precipitation_mm']:.2f} mm/h), "
+        f"UV index holds near **{f24['uv_index']:.1f}**, and winds blow at **{f24['wind_speed_kmh']:.1f} km/h** "
+        f"from **{f24['wind_direction_deg']:.0f}°**.\n\n"
+        f"Behind the forecast, SHAP attribution points to {aqi_txt} as the primary air-quality drivers "
+        f"and {temp_txt} steering temperature. Drift monitoring currently reads `{ddata['data_drift']['status']}` "
+        f"(max PSI {ddata['data_drift']['max_psi']})."
     )
 
 
@@ -67,16 +70,17 @@ def run_report_agent(
     explain_summary_path: Path,
     llm_client: GroqLLMClient,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    """Generate human-readable per-city meteorological briefings + cross-city summary with fallback."""
+    """Generate news-style broadcast weather reports per city + cross-city executive bulletin with fallback."""
     driver_index = _load_top_drivers(explain_summary_path)
     city_reports: dict[str, Any] = {}
     call_logs: list[dict[str, Any]] = []
 
     system_prompt = (
-        "You are a senior operational meteorologist writing a concise 24-hour briefing (100-140 words) "
-        "for a technical dashboard. Use ONLY the exact dates, numbers, and SHAP drivers provided—never "
-        "alter dates or hallucinate readings. Keep the forecast window in the exact 'DD Mon YYYY, HH:MM UTC' "
-        "format provided, and highlight the biggest 24h changes, active hazards, and top model drivers cleanly in Markdown."
+        "You are a broadcast meteorologist writing a crisp, news-style 24-hour weather bulletin (110-150 words) "
+        "in 2 short paragraphs with a bold dateline headline. Write in polished broadcast prose—not a bullet list. "
+        "Cover all six metrics (AQI, temperature, precipitation/rain chance, humidity, UV index, wind speed & direction), "
+        "mention active hazard alerts if any, and weave in the top SHAP model drivers naturally. "
+        "Use ONLY the exact dates and numbers provided; NEVER alter timestamps or invent measurements."
     )
 
     for city_key, fdata in forecasts.items():
@@ -89,6 +93,7 @@ def run_report_agent(
         temp_drivers = driver_index.get((city_key, "temperature_c"), [])
 
         fallback_md = _deterministic_city_report(fdata, adata, ddata, aqi_drivers, temp_drivers)
+        report_trigger = "alert_triggered" if adata.get("active_alert_count", 0) > 0 else "daily_schedule"
 
         obs = fdata["current_observation"]
         f24 = fdata["forecast_24h"]
@@ -106,7 +111,7 @@ def run_report_agent(
             f"Top SHAP Drivers (Temp): {', '.join(temp_drivers) or 'N/A'}\n"
             f"Alert Severity: {adata['max_severity']} ({adata['active_alert_count']} triggers)\n"
             f"Drift Status: {ddata['data_drift']['status']} (max PSI={ddata['data_drift']['max_psi']}, retrain={ddata['retrain_recommended']})\n"
-            "Write the concise Markdown briefing."
+            "Write the news-style 2-paragraph weather bulletin now."
         )
 
         res = llm_client.invoke_with_fallback(
@@ -115,20 +120,21 @@ def run_report_agent(
             system_prompt=system_prompt,
             user_prompt=user_prompt,
             fallback_text=fallback_md,
-            temperature=0.2,
-            max_tokens=320,
+            temperature=0.25,
+            max_tokens=360,
         )
         call_logs.append(res.to_log_dict())
 
         city_reports[city_key] = {
             "city": city_key,
+            "report_trigger": report_trigger,
             "briefing_markdown": res.response_text,
             "fallback_used": res.fallback_used,
             "aqi_top_drivers": aqi_drivers,
             "temp_top_drivers": temp_drivers,
         }
 
-    exec_lines = ["**Cross-City 24h Executive Snapshot**"]
+    exec_lines = []
     for city_key, fdata in forecasts.items():
         f24 = fdata["forecast_24h"]
         sev = alerts.get(city_key, {}).get("max_severity", "NONE")

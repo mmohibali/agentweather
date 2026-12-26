@@ -87,7 +87,7 @@ def test_seasonal_reference_avoids_summer_vs_winter_false_drift():
 
 def test_llm_failure_injection_triggers_safe_deterministic_fallback(monkeypatch):
     thresholds = load_thresholds()
-    client = GroqLLMClient(api_key="fake-key", model="llama-3.3-70b-versatile")
+    client = GroqLLMClient(api_key="fake-key", model="openai/gpt-oss-120b")
 
     def _boom(*args, **kwargs):
         raise TimeoutError("Simulated Groq 504 timeout")
@@ -111,12 +111,17 @@ def test_llm_failure_injection_triggers_safe_deterministic_fallback(monkeypatch)
         }
     }
     alerts, logs = run_alert_agent(forecasts, thresholds, client)
+    msg = alerts["lahore"]["advisory_message"]
     assert alerts["lahore"]["max_severity"] == "EMERGENCY"
     assert alerts["lahore"]["fallback_used"] is True
-    assert "280.0" in alerts["lahore"]["advisory_message"]
+    assert "280.0" in msg
+    assert "General Public" in msg
+    assert "Sensitive Groups" in msg
+    assert "Outdoor Workers" in msg
     assert len(logs) == 1
     assert logs[0]["status"] == "fallback"
     assert "Simulated Groq 504 timeout" in logs[0]["error_message"]
+    assert "Lahore" in logs[0]["prompt_preview"]
 
 
 def test_end_to_end_langgraph_orchestration_with_mocked_llm(tmp_path: Path, monkeypatch):
@@ -183,4 +188,10 @@ def test_end_to_end_langgraph_orchestration_with_mocked_llm(tmp_path: Path, monk
     assert state["alerts"]["karachi"]["max_severity"] == "ADVISORY"
     assert state["drift"]["karachi"]["data_drift"]["status"] == "HEALTHY"
     assert state["reports"]["cities"]["karachi"]["briefing_markdown"] == "Mocked LLM response."
+    assert state["reports"]["cities"]["karachi"]["report_trigger"] == "alert_triggered"
     assert len(state["agent_call_logs"]) == 2
+    assert any(
+        ev["drift_type"] == "data_drift_psi" and "threshold" in ev and "action_taken" in ev
+        for ev in state["drift_log_rows"]
+    )
+    assert any(ev["drift_type"] == "model_drift_rmse_ratio" for ev in state["drift_log_rows"])

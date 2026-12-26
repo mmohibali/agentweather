@@ -1,12 +1,12 @@
 {
-  "run_started_utc": "2026-12-25T15:48:53.105202+00:00",
+  "run_started_utc": "2026-12-25T22:51:11.107275+00:00",
   "forecasts": {
     "karachi": {
-      "forecast_id": "karachi_1798138800_858e3b",
+      "forecast_id": "karachi_1798138800_42c24e",
       "city": "karachi",
       "display_name": "Karachi",
       "timezone": "Asia/Karachi",
-      "forecast_made_at_utc": "2026-12-25T15:48:43.781461+00:00",
+      "forecast_made_at_utc": "2026-12-25T22:51:03.567571+00:00",
       "origin_timestamp_utc": "2026-12-24T19:00:00+00:00",
       "target_timestamp_utc": "2026-12-25T19:00:00+00:00",
       "current_observation": {
@@ -230,11 +230,11 @@
       "mean_val_skill_pct": 12.9
     },
     "lahore": {
-      "forecast_id": "lahore_1798138800_565897",
+      "forecast_id": "lahore_1798138800_f84255",
       "city": "lahore",
       "display_name": "Lahore",
       "timezone": "Asia/Karachi",
-      "forecast_made_at_utc": "2026-12-25T15:48:43.781461+00:00",
+      "forecast_made_at_utc": "2026-12-25T22:51:03.567571+00:00",
       "origin_timestamp_utc": "2026-12-24T19:00:00+00:00",
       "target_timestamp_utc": "2026-12-25T19:00:00+00:00",
       "current_observation": {
@@ -458,11 +458,11 @@
       "mean_val_skill_pct": 18.09
     },
     "london": {
-      "forecast_id": "london_1798138800_ee1626",
+      "forecast_id": "london_1798138800_8d9bc0",
       "city": "london",
       "display_name": "London",
       "timezone": "Europe/London",
-      "forecast_made_at_utc": "2026-12-25T15:48:43.781461+00:00",
+      "forecast_made_at_utc": "2026-12-25T22:51:03.567571+00:00",
       "origin_timestamp_utc": "2026-12-24T19:00:00+00:00",
       "target_timestamp_utc": "2026-12-25T19:00:00+00:00",
       "current_observation": {
@@ -698,10 +698,14 @@
           "severity": "ADVISORY",
           "peak_value": 124.7,
           "unit": "US AQI",
-          "guidance": "Limit prolonged outdoor exertion; sensitive groups and commuters should wear N95/KN95 masks and keep indoor air filtered."
+          "guidance": {
+            "general_public": "Reduce strenuous outdoor activity and keep windows shut during peak hours.",
+            "sensitive_groups": "Children, older adults, and respiratory/cardiac patients should stay indoors with filtered air.",
+            "outdoor_workers": "Wear properly fitted N95/KN95 respirators and rotate heavy tasks with indoor recovery breaks."
+          }
         }
       ],
-      "advisory_message": "**Public Safety Alert \u2013 Karachi (24\u202fDec\u202f2026\u202f19:00\u202fUTC\u202f\u2013\u202f25\u202fDec\u202f2026\u202f19:00\u202fUTC)**  \nAir\u2011quality advisory issued as the US AQI is forecast to peak at **124.7**. This level is classified as \u201cUnhealthy for Sensitive Groups.\u201d  \n\n**Protective actions:**  \n- Limit outdoor activity, especially for children, the elderly, and those with respiratory or heart conditions.  \n- Keep windows and doors closed; use air\u2011conditioners or fans on recirculate mode.  \n- If you must be outside, wear a properly fitted N95 or higher\u2011efficiency mask.  \n- Stay hydrated and monitor for symptoms such as coughing, shortness of breath, or chest tightness.  \n\nFollow local health updates.",
+      "advisory_message": "**Public Safety Alert \u2013 Karachi (24\u202fDec\u202f2026\u202f19:00\u202fUTC\u202f\u2013\u202f25\u202fDec\u202f2026\u202f19:00\u202fUTC)**  \nAn Air\u2011Quality Advisory is in effect. Forecasted peak AQI reaches **124.7\u202fUS\u202fAQI**, indicating \u201cUnhealthy for Sensitive Groups.\u201d  \n\n**General Public:**  \n- Limit prolonged outdoor activities, especially during midday.  \n- Keep windows closed and use air\u2011purifying fans if available.  \n- Stay hydrated and monitor local health updates.\n\n**Sensitive Groups:**  \n- Persons with asthma, COPD, heart disease, children, and older adults should remain indoors.  \n- Use prescribed inhalers or medication as directed; have a rescue inhaler handy.  \n- Consult a physician if symptoms worsen.\n\n**Outdoor Workers:**  \n- Reduce work intensity; provide shaded rest areas and frequent breaks.  \n- Supply N95\u2011type masks or respirators and ensure proper fit.  \n- Monitor workers for respiratory distress and adjust schedules if AQI exceeds 124.7.",
       "fallback_used": false,
       "llm_invoked": true
     },
@@ -716,7 +720,11 @@
           "severity": "EMERGENCY",
           "peak_value": 350.6,
           "unit": "US AQI",
-          "guidance": "Limit prolonged outdoor exertion; sensitive groups and commuters should wear N95/KN95 masks and keep indoor air filtered."
+          "guidance": {
+            "general_public": "Reduce strenuous outdoor activity and keep windows shut during peak hours.",
+            "sensitive_groups": "Children, older adults, and respiratory/cardiac patients should stay indoors with filtered air.",
+            "outdoor_workers": "Wear properly fitted N95/KN95 respirators and rotate heavy tasks with indoor recovery breaks."
+          }
         },
         {
           "metric": "humidity_pct",
@@ -724,10 +732,14 @@
           "severity": "EMERGENCY",
           "peak_value": 97.5,
           "unit": "%",
-          "guidance": "Expect elevated heat index or heavy fog/low visibility; ventilate indoor spaces and drive cautiously."
+          "guidance": {
+            "general_public": "Watch for dense fog or elevated heat stress; drive with low-beam headlights and extra braking distance.",
+            "sensitive_groups": "Avoid early-morning outdoor walks when fog and damp chill peak.",
+            "outdoor_workers": "Wear high-visibility vests in low visibility and monitor fatigue under muggy conditions."
+          }
         }
       ],
-      "advisory_message": "**Public Safety Alert \u2013 Lahore (24\u202fDec\u202f2026\u202f19:00\u202fUTC\u202f\u2013\u202f25\u202fDec\u202f2026\u202f19:00\u202fUTC)**  \n\n- **Air Quality Emergency:** AQI will peak at **350.6** (hazardous). Stay indoors, keep windows and doors closed, and use air\u2011purifiers or filtered masks (N95/FFP2) when venturing outside. Vulnerable groups (children, elders, respiratory patients) should limit activity.  \n\n- **High Humidity/Fog Emergency:** Relative humidity will reach **97.5\u202f%**, increasing fog and slip hazards. Drive slowly, use low\u2011beam headlights, and avoid travel on exposed surfaces when fog is dense.  \n\nMonitor local updates and follow official instructions.",
+      "advisory_message": "**Public Safety Alert \u2013 Lahore (24\u202fDec\u202f2026\u202f19:00\u202fUTC\u202f\u2013\u202f25\u202fDec\u202f2026\u202f19:00\u202fUTC)**  \n- **Air Quality:** Emergency level, peak\u202f350.6\u202fUS\u202fAQI.  \n- **Humidity/Fog:** Emergency level, peak\u202f97.5\u202f% relative humidity, dense fog expected.  \n\n**General Public:**  \n- Stay indoors with windows closed; use air\u2011purifiers if available.  \n- Limit travel; avoid low\u2011visibility routes.  \n\n**Sensitive Groups:**  \n- Children, elderly, pregnant persons, and those with respiratory or cardiovascular conditions should remain in sealed indoor spaces and keep rescue inhalers ready.  \n\n**Outdoor Workers:**  \n- Suspend outdoor tasks; if work must continue, wear N95 respirators and high\u2011visibility gear, and monitor fog\u2011related visibility continuously.",
       "fallback_used": false,
       "llm_invoked": true
     },
@@ -742,10 +754,14 @@
           "severity": "ADVISORY",
           "peak_value": 89.7,
           "unit": "%",
-          "guidance": "Expect elevated heat index or heavy fog/low visibility; ventilate indoor spaces and drive cautiously."
+          "guidance": {
+            "general_public": "Watch for dense fog or elevated heat stress; drive with low-beam headlights and extra braking distance.",
+            "sensitive_groups": "Avoid early-morning outdoor walks when fog and damp chill peak.",
+            "outdoor_workers": "Wear high-visibility vests in low visibility and monitor fatigue under muggy conditions."
+          }
         }
       ],
-      "advisory_message": "**Public Safety Alert \u2013 London**  \n**Period:** 24\u202fDec\u202f2026\u202f19:00\u202fUTC\u202f\u2013\u202f25\u202fDec\u202f2026\u202f19:00\u202fUTC  \n**Hazard:** High Humidity / Fog Risk \u2013 peak 89.7\u202f% relative humidity.  \n\nElevated humidity will increase fog formation, reducing visibility and raising slip\u2011hazard potential.  \n\n**Protective actions:**  \n- Limit travel; if driving, use low\u2011beam headlights and increase following distance.  \n- Wear non\u2011slip footwear when walking outdoors.  \n- Keep windows closed in vehicles and homes to reduce interior condensation.  \n- Monitor local weather updates for any escalation.  \n\nStay safe.",
+      "advisory_message": "**Public Safety Alert \u2013 London**  \n*Forecast window: 24\u202fDec\u202f2026\u202f19:00\u202fUTC\u202f\u2013\u202f25\u202fDec\u202f2026\u202f19:00\u202fUTC*  \n**Hazard:** Advisory \u2013 High Humidity / Fog Risk. Peak humidity expected at **89.7\u202f%**, increasing fog formation and reduced visibility.\n\n**General Public:**  \n- Limit non\u2011essential travel, especially during early morning and evening when fog is densest.  \n- Use low\u2011beam headlights and keep a safe following distance.  \n- Stay informed via local weather updates.\n\n**Sensitive Groups:**  \n- Elderly, children, and individuals with respiratory conditions should remain indoors during peak fog periods.  \n- Keep windows closed to reduce indoor moisture buildup.\n\n**Outdoor Workers:**  \n- Delay or suspend tasks that require clear visibility (e.g., road work, crane operations).  \n- Wear high\u2011visibility clothing and use fog\u2011lights if work must continue.  \n- Monitor humidity readings and cease work if visibility drops below safe levels.",
       "fallback_used": false,
       "llm_invoked": true
     }
@@ -753,7 +769,7 @@
   "drift": {
     "karachi": {
       "city": "karachi",
-      "checked_at_utc": "2026-12-25T15:48:56.272302+00:00",
+      "checked_at_utc": "2026-12-25T22:51:14.548768+00:00",
       "data_drift": {
         "status": "CRITICAL_DRIFT",
         "reference_mode": "seasonal_doy_pm30d",
@@ -810,14 +826,89 @@
       "model_drift": {
         "status": "AWAITING_MATURE_FORECASTS",
         "realized_pairs": 0,
-        "degraded_metrics": []
+        "degraded_metrics": [],
+        "metrics": {}
       },
       "retrain_recommended": true,
-      "action_reason": "Severe seasonal covariate shift (max PSI=1.1909, drifted=['aqi', 'wind_speed_kmh', 'surface_pressure_hpa'])"
+      "action_reason": "Severe seasonal covariate shift (max PSI=1.1909, drifted=['aqi', 'wind_speed_kmh', 'surface_pressure_hpa'])",
+      "events": [
+        {
+          "event_id": "drift_karachi_data_aqi_25a906",
+          "city": "karachi",
+          "timestamp": "2026-12-25T22:51:14.548768+00:00",
+          "metric": "aqi",
+          "drift_type": "data_drift_psi",
+          "score": 1.1909,
+          "threshold": 0.35,
+          "status": "CRITICAL_DRIFT",
+          "retrain_recommended": true,
+          "action_taken": "dispatch_retrain_with_cooldown"
+        },
+        {
+          "event_id": "drift_karachi_data_temperature_c_c9b50c",
+          "city": "karachi",
+          "timestamp": "2026-12-25T22:51:14.548768+00:00",
+          "metric": "temperature_c",
+          "drift_type": "data_drift_psi",
+          "score": 0.083,
+          "threshold": 0.2,
+          "status": "HEALTHY",
+          "retrain_recommended": false,
+          "action_taken": "no_action"
+        },
+        {
+          "event_id": "drift_karachi_data_humidity_pct_2208de",
+          "city": "karachi",
+          "timestamp": "2026-12-25T22:51:14.548768+00:00",
+          "metric": "humidity_pct",
+          "drift_type": "data_drift_psi",
+          "score": 0.1348,
+          "threshold": 0.2,
+          "status": "HEALTHY",
+          "retrain_recommended": false,
+          "action_taken": "no_action"
+        },
+        {
+          "event_id": "drift_karachi_data_wind_speed_kmh_ee7dd2",
+          "city": "karachi",
+          "timestamp": "2026-12-25T22:51:14.548768+00:00",
+          "metric": "wind_speed_kmh",
+          "drift_type": "data_drift_psi",
+          "score": 0.2331,
+          "threshold": 0.2,
+          "status": "DRIFT_WARNING",
+          "retrain_recommended": true,
+          "action_taken": "dispatch_retrain_with_cooldown"
+        },
+        {
+          "event_id": "drift_karachi_data_surface_pressure_hpa_00d186",
+          "city": "karachi",
+          "timestamp": "2026-12-25T22:51:14.548768+00:00",
+          "metric": "surface_pressure_hpa",
+          "drift_type": "data_drift_psi",
+          "score": 0.8253,
+          "threshold": 0.35,
+          "status": "CRITICAL_DRIFT",
+          "retrain_recommended": true,
+          "action_taken": "dispatch_retrain_with_cooldown"
+        },
+        {
+          "event_id": "drift_karachi_model_all_aa48f7",
+          "city": "karachi",
+          "timestamp": "2026-12-25T22:51:14.548768+00:00",
+          "metric": "all_targets",
+          "drift_type": "model_drift_rmse_ratio",
+          "score": 0.0,
+          "threshold": 1.35,
+          "status": "AWAITING_MATURE_FORECASTS",
+          "retrain_recommended": false,
+          "action_taken": "awaiting_24h_ground_truth"
+        }
+      ]
     },
     "lahore": {
       "city": "lahore",
-      "checked_at_utc": "2026-12-25T15:48:56.272302+00:00",
+      "checked_at_utc": "2026-12-25T22:51:14.548768+00:00",
       "data_drift": {
         "status": "CRITICAL_DRIFT",
         "reference_mode": "seasonal_doy_pm30d",
@@ -875,14 +966,89 @@
       "model_drift": {
         "status": "AWAITING_MATURE_FORECASTS",
         "realized_pairs": 0,
-        "degraded_metrics": []
+        "degraded_metrics": [],
+        "metrics": {}
       },
       "retrain_recommended": true,
-      "action_reason": "Severe seasonal covariate shift (max PSI=0.7717, drifted=['aqi', 'temperature_c', 'humidity_pct', 'surface_pressure_hpa'])"
+      "action_reason": "Severe seasonal covariate shift (max PSI=0.7717, drifted=['aqi', 'temperature_c', 'humidity_pct', 'surface_pressure_hpa'])",
+      "events": [
+        {
+          "event_id": "drift_lahore_data_aqi_933ebe",
+          "city": "lahore",
+          "timestamp": "2026-12-25T22:51:14.548768+00:00",
+          "metric": "aqi",
+          "drift_type": "data_drift_psi",
+          "score": 0.7717,
+          "threshold": 0.35,
+          "status": "CRITICAL_DRIFT",
+          "retrain_recommended": true,
+          "action_taken": "dispatch_retrain_with_cooldown"
+        },
+        {
+          "event_id": "drift_lahore_data_temperature_c_a4d350",
+          "city": "lahore",
+          "timestamp": "2026-12-25T22:51:14.548768+00:00",
+          "metric": "temperature_c",
+          "drift_type": "data_drift_psi",
+          "score": 0.3051,
+          "threshold": 0.2,
+          "status": "DRIFT_WARNING",
+          "retrain_recommended": true,
+          "action_taken": "dispatch_retrain_with_cooldown"
+        },
+        {
+          "event_id": "drift_lahore_data_humidity_pct_c88b51",
+          "city": "lahore",
+          "timestamp": "2026-12-25T22:51:14.548768+00:00",
+          "metric": "humidity_pct",
+          "drift_type": "data_drift_psi",
+          "score": 0.2719,
+          "threshold": 0.2,
+          "status": "DRIFT_WARNING",
+          "retrain_recommended": true,
+          "action_taken": "dispatch_retrain_with_cooldown"
+        },
+        {
+          "event_id": "drift_lahore_data_wind_speed_kmh_1f3987",
+          "city": "lahore",
+          "timestamp": "2026-12-25T22:51:14.548768+00:00",
+          "metric": "wind_speed_kmh",
+          "drift_type": "data_drift_psi",
+          "score": 0.0282,
+          "threshold": 0.2,
+          "status": "HEALTHY",
+          "retrain_recommended": false,
+          "action_taken": "no_action"
+        },
+        {
+          "event_id": "drift_lahore_data_surface_pressure_hpa_78a8bc",
+          "city": "lahore",
+          "timestamp": "2026-12-25T22:51:14.548768+00:00",
+          "metric": "surface_pressure_hpa",
+          "drift_type": "data_drift_psi",
+          "score": 0.4478,
+          "threshold": 0.35,
+          "status": "CRITICAL_DRIFT",
+          "retrain_recommended": true,
+          "action_taken": "dispatch_retrain_with_cooldown"
+        },
+        {
+          "event_id": "drift_lahore_model_all_bdfb8a",
+          "city": "lahore",
+          "timestamp": "2026-12-25T22:51:14.548768+00:00",
+          "metric": "all_targets",
+          "drift_type": "model_drift_rmse_ratio",
+          "score": 0.0,
+          "threshold": 1.35,
+          "status": "AWAITING_MATURE_FORECASTS",
+          "retrain_recommended": false,
+          "action_taken": "awaiting_24h_ground_truth"
+        }
+      ]
     },
     "london": {
       "city": "london",
-      "checked_at_utc": "2026-12-25T15:48:56.272302+00:00",
+      "checked_at_utc": "2026-12-25T22:51:14.548768+00:00",
       "data_drift": {
         "status": "CRITICAL_DRIFT",
         "reference_mode": "seasonal_doy_pm30d",
@@ -941,18 +1107,312 @@
       "model_drift": {
         "status": "AWAITING_MATURE_FORECASTS",
         "realized_pairs": 0,
-        "degraded_metrics": []
+        "degraded_metrics": [],
+        "metrics": {}
       },
       "retrain_recommended": true,
-      "action_reason": "Severe seasonal covariate shift (max PSI=1.712, drifted=['aqi', 'temperature_c', 'humidity_pct', 'wind_speed_kmh', 'surface_pressure_hpa'])"
+      "action_reason": "Severe seasonal covariate shift (max PSI=1.712, drifted=['aqi', 'temperature_c', 'humidity_pct', 'wind_speed_kmh', 'surface_pressure_hpa'])",
+      "events": [
+        {
+          "event_id": "drift_london_data_aqi_3a27ae",
+          "city": "london",
+          "timestamp": "2026-12-25T22:51:14.548768+00:00",
+          "metric": "aqi",
+          "drift_type": "data_drift_psi",
+          "score": 1.712,
+          "threshold": 0.35,
+          "status": "CRITICAL_DRIFT",
+          "retrain_recommended": true,
+          "action_taken": "dispatch_retrain_with_cooldown"
+        },
+        {
+          "event_id": "drift_london_data_temperature_c_3b7900",
+          "city": "london",
+          "timestamp": "2026-12-25T22:51:14.548768+00:00",
+          "metric": "temperature_c",
+          "drift_type": "data_drift_psi",
+          "score": 0.9323,
+          "threshold": 0.35,
+          "status": "CRITICAL_DRIFT",
+          "retrain_recommended": true,
+          "action_taken": "dispatch_retrain_with_cooldown"
+        },
+        {
+          "event_id": "drift_london_data_humidity_pct_e55197",
+          "city": "london",
+          "timestamp": "2026-12-25T22:51:14.548768+00:00",
+          "metric": "humidity_pct",
+          "drift_type": "data_drift_psi",
+          "score": 0.3026,
+          "threshold": 0.2,
+          "status": "DRIFT_WARNING",
+          "retrain_recommended": true,
+          "action_taken": "dispatch_retrain_with_cooldown"
+        },
+        {
+          "event_id": "drift_london_data_wind_speed_kmh_f944db",
+          "city": "london",
+          "timestamp": "2026-12-25T22:51:14.548768+00:00",
+          "metric": "wind_speed_kmh",
+          "drift_type": "data_drift_psi",
+          "score": 0.6342,
+          "threshold": 0.35,
+          "status": "CRITICAL_DRIFT",
+          "retrain_recommended": true,
+          "action_taken": "dispatch_retrain_with_cooldown"
+        },
+        {
+          "event_id": "drift_london_data_surface_pressure_hpa_b60058",
+          "city": "london",
+          "timestamp": "2026-12-25T22:51:14.548768+00:00",
+          "metric": "surface_pressure_hpa",
+          "drift_type": "data_drift_psi",
+          "score": 1.5929,
+          "threshold": 0.35,
+          "status": "CRITICAL_DRIFT",
+          "retrain_recommended": true,
+          "action_taken": "dispatch_retrain_with_cooldown"
+        },
+        {
+          "event_id": "drift_london_model_all_a780eb",
+          "city": "london",
+          "timestamp": "2026-12-25T22:51:14.548768+00:00",
+          "metric": "all_targets",
+          "drift_type": "model_drift_rmse_ratio",
+          "score": 0.0,
+          "threshold": 1.35,
+          "status": "AWAITING_MATURE_FORECASTS",
+          "retrain_recommended": false,
+          "action_taken": "awaiting_24h_ground_truth"
+        }
+      ]
     }
   },
+  "drift_events": [
+    {
+      "event_id": "drift_karachi_data_aqi_25a906",
+      "city": "karachi",
+      "timestamp": "2026-12-25T22:51:14.548768+00:00",
+      "metric": "aqi",
+      "drift_type": "data_drift_psi",
+      "score": 1.1909,
+      "threshold": 0.35,
+      "status": "CRITICAL_DRIFT",
+      "retrain_recommended": true,
+      "action_taken": "dispatch_retrain_with_cooldown"
+    },
+    {
+      "event_id": "drift_karachi_data_temperature_c_c9b50c",
+      "city": "karachi",
+      "timestamp": "2026-12-25T22:51:14.548768+00:00",
+      "metric": "temperature_c",
+      "drift_type": "data_drift_psi",
+      "score": 0.083,
+      "threshold": 0.2,
+      "status": "HEALTHY",
+      "retrain_recommended": false,
+      "action_taken": "no_action"
+    },
+    {
+      "event_id": "drift_karachi_data_humidity_pct_2208de",
+      "city": "karachi",
+      "timestamp": "2026-12-25T22:51:14.548768+00:00",
+      "metric": "humidity_pct",
+      "drift_type": "data_drift_psi",
+      "score": 0.1348,
+      "threshold": 0.2,
+      "status": "HEALTHY",
+      "retrain_recommended": false,
+      "action_taken": "no_action"
+    },
+    {
+      "event_id": "drift_karachi_data_wind_speed_kmh_ee7dd2",
+      "city": "karachi",
+      "timestamp": "2026-12-25T22:51:14.548768+00:00",
+      "metric": "wind_speed_kmh",
+      "drift_type": "data_drift_psi",
+      "score": 0.2331,
+      "threshold": 0.2,
+      "status": "DRIFT_WARNING",
+      "retrain_recommended": true,
+      "action_taken": "dispatch_retrain_with_cooldown"
+    },
+    {
+      "event_id": "drift_karachi_data_surface_pressure_hpa_00d186",
+      "city": "karachi",
+      "timestamp": "2026-12-25T22:51:14.548768+00:00",
+      "metric": "surface_pressure_hpa",
+      "drift_type": "data_drift_psi",
+      "score": 0.8253,
+      "threshold": 0.35,
+      "status": "CRITICAL_DRIFT",
+      "retrain_recommended": true,
+      "action_taken": "dispatch_retrain_with_cooldown"
+    },
+    {
+      "event_id": "drift_karachi_model_all_aa48f7",
+      "city": "karachi",
+      "timestamp": "2026-12-25T22:51:14.548768+00:00",
+      "metric": "all_targets",
+      "drift_type": "model_drift_rmse_ratio",
+      "score": 0.0,
+      "threshold": 1.35,
+      "status": "AWAITING_MATURE_FORECASTS",
+      "retrain_recommended": false,
+      "action_taken": "awaiting_24h_ground_truth"
+    },
+    {
+      "event_id": "drift_lahore_data_aqi_933ebe",
+      "city": "lahore",
+      "timestamp": "2026-12-25T22:51:14.548768+00:00",
+      "metric": "aqi",
+      "drift_type": "data_drift_psi",
+      "score": 0.7717,
+      "threshold": 0.35,
+      "status": "CRITICAL_DRIFT",
+      "retrain_recommended": true,
+      "action_taken": "dispatch_retrain_with_cooldown"
+    },
+    {
+      "event_id": "drift_lahore_data_temperature_c_a4d350",
+      "city": "lahore",
+      "timestamp": "2026-12-25T22:51:14.548768+00:00",
+      "metric": "temperature_c",
+      "drift_type": "data_drift_psi",
+      "score": 0.3051,
+      "threshold": 0.2,
+      "status": "DRIFT_WARNING",
+      "retrain_recommended": true,
+      "action_taken": "dispatch_retrain_with_cooldown"
+    },
+    {
+      "event_id": "drift_lahore_data_humidity_pct_c88b51",
+      "city": "lahore",
+      "timestamp": "2026-12-25T22:51:14.548768+00:00",
+      "metric": "humidity_pct",
+      "drift_type": "data_drift_psi",
+      "score": 0.2719,
+      "threshold": 0.2,
+      "status": "DRIFT_WARNING",
+      "retrain_recommended": true,
+      "action_taken": "dispatch_retrain_with_cooldown"
+    },
+    {
+      "event_id": "drift_lahore_data_wind_speed_kmh_1f3987",
+      "city": "lahore",
+      "timestamp": "2026-12-25T22:51:14.548768+00:00",
+      "metric": "wind_speed_kmh",
+      "drift_type": "data_drift_psi",
+      "score": 0.0282,
+      "threshold": 0.2,
+      "status": "HEALTHY",
+      "retrain_recommended": false,
+      "action_taken": "no_action"
+    },
+    {
+      "event_id": "drift_lahore_data_surface_pressure_hpa_78a8bc",
+      "city": "lahore",
+      "timestamp": "2026-12-25T22:51:14.548768+00:00",
+      "metric": "surface_pressure_hpa",
+      "drift_type": "data_drift_psi",
+      "score": 0.4478,
+      "threshold": 0.35,
+      "status": "CRITICAL_DRIFT",
+      "retrain_recommended": true,
+      "action_taken": "dispatch_retrain_with_cooldown"
+    },
+    {
+      "event_id": "drift_lahore_model_all_bdfb8a",
+      "city": "lahore",
+      "timestamp": "2026-12-25T22:51:14.548768+00:00",
+      "metric": "all_targets",
+      "drift_type": "model_drift_rmse_ratio",
+      "score": 0.0,
+      "threshold": 1.35,
+      "status": "AWAITING_MATURE_FORECASTS",
+      "retrain_recommended": false,
+      "action_taken": "awaiting_24h_ground_truth"
+    },
+    {
+      "event_id": "drift_london_data_aqi_3a27ae",
+      "city": "london",
+      "timestamp": "2026-12-25T22:51:14.548768+00:00",
+      "metric": "aqi",
+      "drift_type": "data_drift_psi",
+      "score": 1.712,
+      "threshold": 0.35,
+      "status": "CRITICAL_DRIFT",
+      "retrain_recommended": true,
+      "action_taken": "dispatch_retrain_with_cooldown"
+    },
+    {
+      "event_id": "drift_london_data_temperature_c_3b7900",
+      "city": "london",
+      "timestamp": "2026-12-25T22:51:14.548768+00:00",
+      "metric": "temperature_c",
+      "drift_type": "data_drift_psi",
+      "score": 0.9323,
+      "threshold": 0.35,
+      "status": "CRITICAL_DRIFT",
+      "retrain_recommended": true,
+      "action_taken": "dispatch_retrain_with_cooldown"
+    },
+    {
+      "event_id": "drift_london_data_humidity_pct_e55197",
+      "city": "london",
+      "timestamp": "2026-12-25T22:51:14.548768+00:00",
+      "metric": "humidity_pct",
+      "drift_type": "data_drift_psi",
+      "score": 0.3026,
+      "threshold": 0.2,
+      "status": "DRIFT_WARNING",
+      "retrain_recommended": true,
+      "action_taken": "dispatch_retrain_with_cooldown"
+    },
+    {
+      "event_id": "drift_london_data_wind_speed_kmh_f944db",
+      "city": "london",
+      "timestamp": "2026-12-25T22:51:14.548768+00:00",
+      "metric": "wind_speed_kmh",
+      "drift_type": "data_drift_psi",
+      "score": 0.6342,
+      "threshold": 0.35,
+      "status": "CRITICAL_DRIFT",
+      "retrain_recommended": true,
+      "action_taken": "dispatch_retrain_with_cooldown"
+    },
+    {
+      "event_id": "drift_london_data_surface_pressure_hpa_b60058",
+      "city": "london",
+      "timestamp": "2026-12-25T22:51:14.548768+00:00",
+      "metric": "surface_pressure_hpa",
+      "drift_type": "data_drift_psi",
+      "score": 1.5929,
+      "threshold": 0.35,
+      "status": "CRITICAL_DRIFT",
+      "retrain_recommended": true,
+      "action_taken": "dispatch_retrain_with_cooldown"
+    },
+    {
+      "event_id": "drift_london_model_all_a780eb",
+      "city": "london",
+      "timestamp": "2026-12-25T22:51:14.548768+00:00",
+      "metric": "all_targets",
+      "drift_type": "model_drift_rmse_ratio",
+      "score": 0.0,
+      "threshold": 1.35,
+      "status": "AWAITING_MATURE_FORECASTS",
+      "retrain_recommended": false,
+      "action_taken": "awaiting_24h_ground_truth"
+    }
+  ],
   "reports": {
-    "executive_summary_markdown": "**Cross-City 24h Executive Snapshot**\n- **Karachi:** AQI 116 | Temp 16.9\u00b0C | Rain 0% | Alert: **ADVISORY**\n- **Lahore:** AQI 229 | Temp 13.1\u00b0C | Rain 2% | Alert: **EMERGENCY**\n- **London:** AQI 36 | Temp 10.2\u00b0C | Rain 9% | Alert: **ADVISORY**",
+    "executive_summary_markdown": "- **Karachi:** AQI 116 | Temp 16.9\u00b0C | Rain 0% | Alert: **ADVISORY**\n- **Lahore:** AQI 229 | Temp 13.1\u00b0C | Rain 2% | Alert: **EMERGENCY**\n- **London:** AQI 36 | Temp 10.2\u00b0C | Rain 9% | Alert: **ADVISORY**",
     "cities": {
       "karachi": {
         "city": "karachi",
-        "briefing_markdown": "**Karachi \u2013 24\u202fh Briefing**  \n**Window:** `24 Dec 2026, 19:00 UTC \u2192 25 Dec 2026, 19:00 UTC`\n\n- **Air Quality:** AQI rises from **107.0** to **115.7** (+8.7, **+8\u202f%**) \u2013 the largest 24\u2011h change.  \n- **Temperature:** 16.7\u202f\u00b0C \u2192 16.9\u202f\u00b0C (+0.23\u202f\u00b0C, +1\u202f%).  \n- **Humidity:** 37\u202f% \u2192 47.8\u202f% (+10.8\u202f%, notable rise).  \n- **Wind:** 5.7\u202fkm\u202fh\u207b\u00b9\u202f@\u202f28\u00b0 \u2192 8.5\u202fkm\u202fh\u207b\u00b9\u202f@\u202f41\u00b0.  \n- **UV Index:** 0.0 \u2192 0.02 (still negligible).  \n- **Precipitation:** 0\u202fmm\u202fh\u207b\u00b9, rain probability 0.07\u202f% (dry).\n\n### Active Hazard\n- **ADVISORY** (severity\u202f1) \u2013 elevated AQI may affect sensitive groups.\n\n### Model Drift\n- **CRITICAL_DRIFT** \u2013 max PSI\u202f=\u202f1.1909, retraining required.\n\n### Top SHAP Drivers  \n**AQI:** `pm2_5 (+9.20)`, `doy_cos (+5.32)`, `pm2_5_lag_1h (+2.52)`  \n**Temp:** `temperature_c (-8.28)`, `humidity_pct_roll6_std (-0.08)`, `temperature_c_lag_48h (-0.07)`\n\n*Prepared by Senior Operational Meteorologist*",
+        "report_trigger": "alert_triggered",
+        "briefing_markdown": "**KARACHI \u2013 24\u2011DEC\u20112026, 19:00\u202fUTC** \u2013 Tonight Karachi sits at an AQI of 107, driven largely by a fresh surge of PM2.5 particles (+9.20 on the SHAP scale) and seasonal timing effects (doy_cos\u202f+5.32). Temperature is a cool 16.7\u202f\u00b0C with humidity at 37\u202f%, light winds from the east\u2011northeast at 5.7\u202fkm/h, and UV index at zero. No rain is expected and the sky remains clear.\n\nLooking ahead to the next 24\u202fhours, the AQI nudges up to 115.7 as PM2.5 continues to dominate, while temperature edges to 16.9\u202f\u00b0C under a modest rise in humidity to 47.8\u202f%. Rain probability is a negligible 0.07\u202f% with no measurable precipitation, wind shifts slightly to 8.5\u202fkm/h from the northeast (41\u00b0), and UV climbs to a faint 0.02. An advisory alert is active, and model drift is flagged as critical, prompting an imminent retraining cycle.",
         "fallback_used": false,
         "aqi_top_drivers": [
           "pm2_5 (+9.20)",
@@ -967,7 +1427,8 @@
       },
       "lahore": {
         "city": "lahore",
-        "briefing_markdown": "**Lahore \u2013 24\u202fh Air\u2011Quality & Weather Briefing**  \n\n**Window:** `24 Dec 2026, 19:00 UTC \u2192 25 Dec 2026, 19:00 UTC`  \n\n**Current (24\u202fDec\u202f2026, 19:00\u202fUTC)**  \n- **AQI:** 404.0 (Hazard\u202fLevel: EMERGENCY \u2013 2 triggers)  \n- **Temp:** 14.5\u202f\u00b0C | **Humidity:** 89\u202f% | **Wind:** 2.3\u202fkm\u202fh\u207b\u00b9\u202f@\u202f360\u00b0 | **UV:** 0.0  \n\n**Forecast (25\u202fDec\u202f2026, 19:00\u202fUTC)**  \n- **AQI:** 229.119 \u2192 **\u0394AQI\u202f=\u202f\u2011174.9** (largest 24\u2011h drop)  \n- **Temp:** 13.075\u202f\u00b0C \u2192 **\u0394Temp\u202f=\u202f\u20111.425\u202f\u00b0C** (biggest temperature change)  \n- **Humidity:** 90.349\u202f% (\u21911.349\u202f%)  \n- **Rain Prob.:** 2.365\u202f% | **Precip:** 0.039\u202fmm\u202fh\u207b\u00b9  \n- **Wind:** 4.528\u202fkm\u202fh\u207b\u00b9\u202f@\u202f15.4\u00b0 (\u21912.228\u202fkm\u202fh\u207b\u00b9)  \n\n**Active Hazard:** EMERGENCY AQI alert persists.  \n\n**Model Drivers**  \n- **AQI:** `aqi (+35.91)`, `pm2_5 (+19.75)`, `doy_cos (+13.61)`  \n- **Temp:** `temperature_c (-3.55)`, `aqi (-3.48)`, `doy_cos (-3.01)`  \n\n**Drift Status:** **CRITICAL_DRIFT** (max PSI\u202f=\u202f0.7717, retrain\u202f=\u202fTrue).  \n\n*Key takeaway: AQI improves markedly but remains hazardous; monitor for any rapid changes.*",
+        "report_trigger": "alert_triggered",
+        "briefing_markdown": "**Lahore \u2013 24\u202fDec\u202f2026, 19:00\u202fUTC** \u2013 An emergency air\u2011quality alert remains in effect as the city\u2019s AQI sits at a hazardous 404.0, driven chiefly by elevated AQI scores, fine\u2011particle\u202fPM2.5 and the seasonal day\u2011of\u2011year cosine factor. Temperatures are a brisk 14.5\u202f\u00b0C with near\u2011saturation humidity at 89\u202f%, light northerly winds at 2.3\u202fkm/h and a UV index of zero.  \n\nOver the next 24\u202fhours the forecast eases modestly: AQI drops to 229.1, still unhealthy, while temperature dips to 13.1\u202f\u00b0C, humidity climbs to 90.3\u202f%, and a faint breeze shifts to 4.5\u202fkm/h from the north\u2011northeast (15.4\u00b0). Rain probability is only 2.4\u202f% with a drizzle of 0.039\u202fmm/h, and UV remains nil. The emergency alert persists, and a critical model\u2011drift warning (max PSI\u202f0.7717, retraining required) underscores the need for continued vigilance.",
         "fallback_used": false,
         "aqi_top_drivers": [
           "aqi (+35.91)",
@@ -982,7 +1443,8 @@
       },
       "london": {
         "city": "london",
-        "briefing_markdown": "**London \u2013 24\u202fh Briefing**  \n**Window:** `24 Dec 2026, 19:00 UTC \u2192 25 Dec 2026, 19:00 UTC`\n\n**Current conditions (24\u202fDec 2026, 19:00 UTC)**  \n- AQI: **35.0** (Good)  \n- Temp: **13.3\u202f\u00b0C**  \n- Humidity: **89\u202f%**  \n- Wind: **18.4\u202fkm\u202fh\u207b\u00b9** @\u202f248\u00b0  \n- UV Index: **0.0**\n\n**Forecast (25\u202fDec 2026, 19:00 UTC)**  \n- AQI: **35.867** \u2192 +0.87 (\u2248\u202f2\u202f% rise)  \n- Temp: **10.157\u202f\u00b0C** \u2192 \u20133.14\u202f\u00b0C (largest 24\u202fh change)  \n- Humidity: **84.868\u202f%** \u2192 \u20134.13\u202f%  \n- Rain probability: **8.536\u202f%** (light chance)  \n- Precip: **0.055\u202fmm\u202fh\u207b\u00b9**  \n- Wind: **11.879\u202fkm\u202fh\u207b\u00b9** @\u202f221.9\u00b0 (weaker, direction shift)  \n- UV Index: **0.066** (still negligible)\n\n**Active hazard:** **ADVISORY** (severity\u202f1) \u2013 no severe weather expected.  \n\n**Top SHAP drivers**  \n- *AQI*: `doy_cos (+6.29)`, `month_cos (\u20114.45)`, `hour_local_sin (\u20112.65)`  \n- *Temp*: `doy_cos (\u20114.01)`, `month_cos (+1.64)`, `wind_u (\u20110.64)`\n\n**Model status:** **CRITICAL_DRIFT** (max PSI\u202f=\u202f1.712, retraining scheduled).",
+        "report_trigger": "alert_triggered",
+        "briefing_markdown": "**LONDON \u2013 24\u2011HOUR WEATHER UPDATE (19:00\u202fUTC\u202fDec\u202f24\u202f\u2013\u202f19:00\u202fUTC\u202fDec\u202f25)**  \n\nAt 19:00\u202fUTC this evening London\u2019s air quality sits comfortably at an AQI of\u202f35.0, driven in part by the seasonal cosine pattern (doy_cos\u202f+6.29) and a modest month\u2011cosine offset (\u20114.45). Temperatures are 13.3\u202f\u00b0C with high humidity at 89\u202f% and a gentle westerly\u2011southwest breeze of 18.4\u202fkm/h from 248\u00b0. UV exposure is nil and no precipitation is expected.  \n\nLooking ahead, the forecast eases to an AQI of\u202f35.9 and a cooler 10.2\u202f\u00b0C, with humidity slipping to 84.9\u202f% and a light 11.9\u202fkm/h wind from 222\u00b0 (wind_u\u202f\u20110.64). Rain probability remains low at 8.5\u202f% and drizzle will be minimal (0.055\u202fmm/h). UV stays near zero (0.07). An advisory alert is active, and model drift is flagged as critical, prompting a retraining cycle.",
         "fallback_used": false,
         "aqi_top_drivers": [
           "doy_cos (+6.29)",
@@ -999,89 +1461,96 @@
   },
   "agent_call_logs": [
     {
-      "call_id": "alert_agent_karachi_fe73996707",
+      "call_id": "alert_agent_karachi_f6a6a3facb",
       "agent_name": "alert_agent",
       "city": "karachi",
-      "timestamp": "2026-12-25T15:48:53.107120+00:00",
+      "timestamp": "2026-12-25T22:51:11.109223+00:00",
       "model": "openai/gpt-oss-120b",
-      "prompt_chars": 545,
-      "response_preview": "**Public Safety Alert \u2013 Karachi (24\u202fDec\u202f2026\u202f19:00\u202fUTC\u202f\u2013\u202f25\u202fDec\u202f2026\u202f19:00\u202fUTC)**  \nAir\u2011quality advisory issued as the US AQI is forecast to peak at **124.7**. This level is classified as \u201cUnhealthy for Sensitive Groups.\u201d  \n\n**Protective actions:**  \n- Limit outdoor activity, especially for children, the elderly, and those with respiratory or heart conditions.  \n- Keep windows and doors closed; us",
-      "latency_ms": 1080.8,
+      "prompt_chars": 640,
+      "prompt_preview": "[SYSTEM] You are an operational meteorological safety officer. Write a crisp, factual public safety alert (max 110 words) based ONLY on the provided dates and numeric hazard triggers. Cite exact peak numbers and units, keep the exact UTC window given, NEVER invent extra numbers, and include three explicit bulleted actions titled **General Public:**, **Sensitive Groups:**, and **Outdoor Workers:**. | [USER] City: Karachi\nForecast window: 24 Dec 2026, 19:00 UTC to 25 Dec 2026, 19:00 UTC\nTriggered ",
+      "response_preview": "**Public Safety Alert \u2013 Karachi (24\u202fDec\u202f2026\u202f19:00\u202fUTC\u202f\u2013\u202f25\u202fDec\u202f2026\u202f19:00\u202fUTC)**  \nAn Air\u2011Quality Advisory is in effect. Forecasted peak AQI reaches **124.7\u202fUS\u202fAQI**, indicating \u201cUnhealthy for Sensitive Groups.\u201d  \n\n**General Public:**  \n- Limit prolonged outdoor activities, especially during midday.  \n- Keep windows closed and use air\u2011purifying fans if available.  \n- Stay hydrated and monitor loc",
+      "latency_ms": 1205.3,
       "status": "ok",
       "fallback_used": false,
       "error_message": "",
-      "total_tokens": 391
+      "total_tokens": 458
     },
     {
-      "call_id": "alert_agent_lahore_fc732f3a0b",
+      "call_id": "alert_agent_lahore_a0f69fc6d4",
       "agent_name": "alert_agent",
       "city": "lahore",
-      "timestamp": "2026-12-25T15:48:54.188381+00:00",
+      "timestamp": "2026-12-25T22:51:12.314795+00:00",
       "model": "openai/gpt-oss-120b",
-      "prompt_chars": 595,
-      "response_preview": "**Public Safety Alert \u2013 Lahore (24\u202fDec\u202f2026\u202f19:00\u202fUTC\u202f\u2013\u202f25\u202fDec\u202f2026\u202f19:00\u202fUTC)**  \n\n- **Air Quality Emergency:** AQI will peak at **350.6** (hazardous). Stay indoors, keep windows and doors closed, and use air\u2011purifiers or filtered masks (N95/FFP2) when venturing outside. Vulnerable groups (children, elders, respiratory patients) should limit activity.  \n\n- **High Humidity/Fog Emergency:** Relativ",
-      "latency_ms": 1025.4,
+      "prompt_chars": 690,
+      "prompt_preview": "[SYSTEM] You are an operational meteorological safety officer. Write a crisp, factual public safety alert (max 110 words) based ONLY on the provided dates and numeric hazard triggers. Cite exact peak numbers and units, keep the exact UTC window given, NEVER invent extra numbers, and include three explicit bulleted actions titled **General Public:**, **Sensitive Groups:**, and **Outdoor Workers:**. | [USER] City: Lahore\nForecast window: 24 Dec 2026, 19:00 UTC to 25 Dec 2026, 19:00 UTC\nTriggered h",
+      "response_preview": "**Public Safety Alert \u2013 Lahore (24\u202fDec\u202f2026\u202f19:00\u202fUTC\u202f\u2013\u202f25\u202fDec\u202f2026\u202f19:00\u202fUTC)**  \n- **Air Quality:** Emergency level, peak\u202f350.6\u202fUS\u202fAQI.  \n- **Humidity/Fog:** Emergency level, peak\u202f97.5\u202f% relative humidity, dense fog expected.  \n\n**General Public:**  \n- Stay indoors with windows closed; use air\u2011purifiers if available.  \n- Limit travel; avoid low\u2011visibility routes.  \n\n**Sensitive Groups:**  \n- Chi",
+      "latency_ms": 1167.2,
       "status": "ok",
       "fallback_used": false,
       "error_message": "",
-      "total_tokens": 401
+      "total_tokens": 445
     },
     {
-      "call_id": "alert_agent_london_773d634a78",
+      "call_id": "alert_agent_london_c8c67d3eb6",
       "agent_name": "alert_agent",
       "city": "london",
-      "timestamp": "2026-12-25T15:48:55.214049+00:00",
+      "timestamp": "2026-12-25T22:51:13.482581+00:00",
       "model": "openai/gpt-oss-120b",
-      "prompt_chars": 542,
-      "response_preview": "**Public Safety Alert \u2013 London**  \n**Period:** 24\u202fDec\u202f2026\u202f19:00\u202fUTC\u202f\u2013\u202f25\u202fDec\u202f2026\u202f19:00\u202fUTC  \n**Hazard:** High Humidity / Fog Risk \u2013 peak 89.7\u202f% relative humidity.  \n\nElevated humidity will increase fog formation, reducing visibility and raising slip\u2011hazard potential.  \n\n**Protective actions:**  \n- Limit travel; if driving, use low\u2011beam headlights and increase following distance.  \n- Wear non\u2011sli",
-      "latency_ms": 1056.6,
+      "prompt_chars": 637,
+      "prompt_preview": "[SYSTEM] You are an operational meteorological safety officer. Write a crisp, factual public safety alert (max 110 words) based ONLY on the provided dates and numeric hazard triggers. Cite exact peak numbers and units, keep the exact UTC window given, NEVER invent extra numbers, and include three explicit bulleted actions titled **General Public:**, **Sensitive Groups:**, and **Outdoor Workers:**. | [USER] City: London\nForecast window: 24 Dec 2026, 19:00 UTC to 25 Dec 2026, 19:00 UTC\nTriggered h",
+      "response_preview": "**Public Safety Alert \u2013 London**  \n*Forecast window: 24\u202fDec\u202f2026\u202f19:00\u202fUTC\u202f\u2013\u202f25\u202fDec\u202f2026\u202f19:00\u202fUTC*  \n**Hazard:** Advisory \u2013 High Humidity / Fog Risk. Peak humidity expected at **89.7\u202f%**, increasing fog formation and reduced visibility.\n\n**General Public:**  \n- Limit non\u2011essential travel, especially during early morning and evening when fog is densest.  \n- Use low\u2011beam headlights and keep a safe ",
+      "latency_ms": 1063.1,
       "status": "ok",
       "fallback_used": false,
       "error_message": "",
-      "total_tokens": 366
+      "total_tokens": 452
     },
     {
-      "call_id": "report_agent_karachi_5526be520f",
+      "call_id": "report_agent_karachi_442e6d18d7",
       "agent_name": "report_agent",
       "city": "karachi",
-      "timestamp": "2026-12-25T15:48:56.509627+00:00",
+      "timestamp": "2026-12-25T22:51:14.869964+00:00",
       "model": "openai/gpt-oss-120b",
-      "prompt_chars": 1058,
-      "response_preview": "**Karachi \u2013 24\u202fh Briefing**  \n**Window:** `24 Dec 2026, 19:00 UTC \u2192 25 Dec 2026, 19:00 UTC`\n\n- **Air Quality:** AQI rises from **107.0** to **115.7** (+8.7, **+8\u202f%**) \u2013 the largest 24\u2011h change.  \n- **Temperature:** 16.7\u202f\u00b0C \u2192 16.9\u202f\u00b0C (+0.23\u202f\u00b0C, +1\u202f%).  \n- **Humidity:** 37\u202f% \u2192 47.8\u202f% (+10.8\u202f%, notable rise).  \n- **Wind:** 5.7\u202fkm\u202fh\u207b\u00b9\u202f@\u202f28\u00b0 \u2192 8.5\u202fkm\u202fh\u207b\u00b9\u202f@\u202f41\u00b0.  \n- **UV Index:** 0.0 \u2192 0.02 (still negli",
-      "latency_ms": 1281.6,
+      "prompt_chars": 1177,
+      "prompt_preview": "[SYSTEM] You are a broadcast meteorologist writing a crisp, news-style 24-hour weather bulletin (110-150 words) in 2 short paragraphs with a bold dateline headline. Write in polished broadcast prose\u2014not a bullet list. Cover all six metrics (AQI, temperature, precipitation/rain chance, humidity, UV index, wind speed & direction), mention active hazard alerts if any, and weave in the top SHAP model drivers naturally. Use ONLY the exact dates and numbers provided; NEVER alter timestamps or invent m",
+      "response_preview": "**KARACHI \u2013 24\u2011DEC\u20112026, 19:00\u202fUTC** \u2013 Tonight Karachi sits at an AQI of 107, driven largely by a fresh surge of PM2.5 particles (+9.20 on the SHAP scale) and seasonal timing effects (doy_cos\u202f+5.32). Temperature is a cool 16.7\u202f\u00b0C with humidity at 37\u202f%, light winds from the east\u2011northeast at 5.7\u202fkm/h, and UV index at zero. No rain is expected and the sky remains clear.\n\nLooking ahead to the next 24",
+      "latency_ms": 1201.6,
       "status": "ok",
       "fallback_used": false,
       "error_message": "",
-      "total_tokens": 859
+      "total_tokens": 743
     },
     {
-      "call_id": "report_agent_lahore_893e26bef7",
+      "call_id": "report_agent_lahore_55fbb96417",
       "agent_name": "report_agent",
       "city": "lahore",
-      "timestamp": "2026-12-25T15:48:57.791507+00:00",
+      "timestamp": "2026-12-25T22:51:16.071951+00:00",
       "model": "openai/gpt-oss-120b",
-      "prompt_chars": 1022,
-      "response_preview": "**Lahore \u2013 24\u202fh Air\u2011Quality & Weather Briefing**  \n\n**Window:** `24 Dec 2026, 19:00 UTC \u2192 25 Dec 2026, 19:00 UTC`  \n\n**Current (24\u202fDec\u202f2026, 19:00\u202fUTC)**  \n- **AQI:** 404.0 (Hazard\u202fLevel: EMERGENCY \u2013 2 triggers)  \n- **Temp:** 14.5\u202f\u00b0C | **Humidity:** 89\u202f% | **Wind:** 2.3\u202fkm\u202fh\u207b\u00b9\u202f@\u202f360\u00b0 | **UV:** 0.0  \n\n**Forecast (25\u202fDec\u202f2026, 19:00\u202fUTC)**  \n- **AQI:** 229.119 \u2192 **\u0394AQI\u202f=\u202f\u2011174.9** (largest 24\u2011h drop)",
-      "latency_ms": 1409.1,
+      "prompt_chars": 1141,
+      "prompt_preview": "[SYSTEM] You are a broadcast meteorologist writing a crisp, news-style 24-hour weather bulletin (110-150 words) in 2 short paragraphs with a bold dateline headline. Write in polished broadcast prose\u2014not a bullet list. Cover all six metrics (AQI, temperature, precipitation/rain chance, humidity, UV index, wind speed & direction), mention active hazard alerts if any, and weave in the top SHAP model drivers naturally. Use ONLY the exact dates and numbers provided; NEVER alter timestamps or invent m",
+      "response_preview": "**Lahore \u2013 24\u202fDec\u202f2026, 19:00\u202fUTC** \u2013 An emergency air\u2011quality alert remains in effect as the city\u2019s AQI sits at a hazardous 404.0, driven chiefly by elevated AQI scores, fine\u2011particle\u202fPM2.5 and the seasonal day\u2011of\u2011year cosine factor. Temperatures are a brisk 14.5\u202f\u00b0C with near\u2011saturation humidity at 89\u202f%, light northerly winds at 2.3\u202fkm/h and a UV index of zero.  \n\nOver the next 24\u202fhours the forec",
+      "latency_ms": 1201.0,
       "status": "ok",
       "fallback_used": false,
       "error_message": "",
-      "total_tokens": 898
+      "total_tokens": 737
     },
     {
-      "call_id": "report_agent_london_a03cd26b4c",
+      "call_id": "report_agent_london_9fd070fd3e",
       "agent_name": "report_agent",
       "city": "london",
-      "timestamp": "2026-12-25T15:48:59.200993+00:00",
+      "timestamp": "2026-12-25T22:51:17.274310+00:00",
       "model": "openai/gpt-oss-120b",
-      "prompt_chars": 1034,
-      "response_preview": "**London \u2013 24\u202fh Briefing**  \n**Window:** `24 Dec 2026, 19:00 UTC \u2192 25 Dec 2026, 19:00 UTC`\n\n**Current conditions (24\u202fDec 2026, 19:00 UTC)**  \n- AQI: **35.0** (Good)  \n- Temp: **13.3\u202f\u00b0C**  \n- Humidity: **89\u202f%**  \n- Wind: **18.4\u202fkm\u202fh\u207b\u00b9** @\u202f248\u00b0  \n- UV Index: **0.0**\n\n**Forecast (25\u202fDec 2026, 19:00 UTC)**  \n- AQI: **35.867** \u2192 +0.87 (\u2248\u202f2\u202f% rise)  \n- Temp: **10.157\u202f\u00b0C** \u2192 \u20133.14\u202f\u00b0C (largest 24\u202fh change",
-      "latency_ms": 1341.9,
+      "prompt_chars": 1153,
+      "prompt_preview": "[SYSTEM] You are a broadcast meteorologist writing a crisp, news-style 24-hour weather bulletin (110-150 words) in 2 short paragraphs with a bold dateline headline. Write in polished broadcast prose\u2014not a bullet list. Cover all six metrics (AQI, temperature, precipitation/rain chance, humidity, UV index, wind speed & direction), mention active hazard alerts if any, and weave in the top SHAP model drivers naturally. Use ONLY the exact dates and numbers provided; NEVER alter timestamps or invent m",
+      "response_preview": "**LONDON \u2013 24\u2011HOUR WEATHER UPDATE (19:00\u202fUTC\u202fDec\u202f24\u202f\u2013\u202f19:00\u202fUTC\u202fDec\u202f25)**  \n\nAt 19:00\u202fUTC this evening London\u2019s air quality sits comfortably at an AQI of\u202f35.0, driven in part by the seasonal cosine pattern (doy_cos\u202f+6.29) and a modest month\u2011cosine offset (\u20114.45). Temperatures are 13.3\u202f\u00b0C with high humidity at 89\u202f% and a gentle westerly\u2011southwest breeze of 18.4\u202fkm/h from 248\u00b0. UV exposure is nil an",
+      "latency_ms": 1319.5,
       "status": "ok",
       "fallback_used": false,
       "error_message": "",
-      "total_tokens": 865
+      "total_tokens": 745
     }
   ],
+  "failed_agent_calls": [],
   "any_retrain_recommended": true
 }

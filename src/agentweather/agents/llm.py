@@ -27,6 +27,7 @@ class LLMCallResult:
     timestamp: str
     model: str
     prompt_chars: int
+    prompt_preview: str
     response_text: str
     latency_ms: float
     status: str  # "ok" | "fallback"
@@ -42,6 +43,7 @@ class LLMCallResult:
             "timestamp": self.timestamp,
             "model": self.model,
             "prompt_chars": self.prompt_chars,
+            "prompt_preview": self.prompt_preview[:500],
             "response_preview": self.response_text[:400],
             "latency_ms": round(self.latency_ms, 1),
             "status": self.status,
@@ -97,7 +99,7 @@ class GroqLLMClient:
         }
         if model_id.startswith("openai/gpt-oss"):
             payload["reasoning_effort"] = "low"
-            payload["max_completion_tokens"] = max(max_tokens, 700)
+            payload["max_completion_tokens"] = max(max_tokens, 750)
         else:
             payload["max_completion_tokens"] = max_tokens
 
@@ -157,6 +159,7 @@ class GroqLLMClient:
         """Invoke Groq LLM; on any failure/timeout return deterministic fallback and log telemetry."""
         call_id = f"{agent_name}_{city}_{uuid.uuid4().hex[:10]}"
         ts = datetime.now(timezone.utc).isoformat()
+        prompt_preview = f"[SYSTEM] {system_prompt} | [USER] {user_prompt}"[:500]
         self._last_served_model = self.model
         t0 = time.perf_counter()
 
@@ -170,6 +173,7 @@ class GroqLLMClient:
                 timestamp=ts,
                 model=self._last_served_model,
                 prompt_chars=len(system_prompt) + len(user_prompt),
+                prompt_preview=prompt_preview,
                 response_text=text,
                 latency_ms=latency_ms,
                 status="ok",
@@ -187,6 +191,7 @@ class GroqLLMClient:
                 timestamp=ts,
                 model=self.model,
                 prompt_chars=len(system_prompt) + len(user_prompt),
+                prompt_preview=prompt_preview,
                 response_text=fallback_text,
                 latency_ms=latency_ms,
                 status="fallback",
