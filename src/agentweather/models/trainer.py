@@ -43,6 +43,16 @@ CURVE_METRICS = [
     "wind_speed_kmh",
 ]
 
+BACKTEST_METRICS = {
+    "aqi",
+    "temperature_c",
+    "precipitation_mm",
+    "rain_probability_pct",
+    "humidity_pct",
+    "uv_index",
+    "wind_speed_kmh",
+}
+
 
 def split_time_series(
     df: pd.DataFrame,
@@ -90,7 +100,6 @@ def _fit_curve_models(
     if n_train < 120:
         return curve_models
 
-    # Use trailing 6,000 training rows for snappy daily CI/CD retraining
     start = max(0, n_train - 6000)
     sub_df = df_train.iloc[start:].reset_index(drop=True)
     X_sub = X_train_full[start:]
@@ -129,10 +138,9 @@ def train_city_suite(
     lstm_epochs: int = 18,
     skip_explain: bool = False,
 ) -> tuple[dict[str, Any], dict[str, Any], list[dict[str, Any]]]:
-    """Run the 5-family tournament for one city across all targets, select champions, and explain."""
+    """Run the 5-family tournament for one city across all targets, select champions, explain, and export 7d backtest."""
     df = city_df.sort_values("timestamp").reset_index(drop=True).copy()
 
-    # Keep only rows with realized 24h targets (exclude newest 24 inference-only rows)
     if "is_inference_only" in df.columns:
         df = df[~df["is_inference_only"].astype(bool)].reset_index(drop=True)
 
@@ -156,6 +164,7 @@ def train_city_suite(
 
     champion_models: dict[str, Any] = {}
     explain_records: list[dict[str, Any]] = []
+    backtest_metrics: dict[str, Any] = {}
     wind_test_preds: dict[str, np.ndarray] = {}
     wind_test_truth: dict[str, np.ndarray] = {}
 
@@ -203,7 +212,7 @@ def train_city_suite(
             }
         }
 
-        # 2. Statistical Family: SARIMAX(1,0,0)(1,0,0,24) with zero-leakage 24-step rollout
+        # 2. Statistical Family: SARIMAX(1,0,0)(1,0,0,24)
         try:
             sarimax = SeasonalARIMAX24h(max_train_points=2400, season_len=24).fit(cur_all[train_pos])
             va_s = sarimax.predict_from_history(cur_all, va_idx, horizon=24) * base_scale
@@ -271,7 +280,7 @@ def train_city_suite(
             "test_pred": te_rf,
         }
 
-        # 5. Classical ML — LightGBM with validation early stopping (4.7 eval_X/eval_y API)
+        # 5. Classical ML — LightGBM with validation early stopping
         lgb_callbacks = [
             early_stopping(stopping_rounds=35, verbose=False),
             log_evaluation(period=0),
@@ -352,7 +361,7 @@ def train_city_suite(
         except Exception as err:
             logger.warning("PyTorch LSTM failed for %s/%s: %s", city_key, spec.name, err)
 
-        # Champion Selection: lowest validation RMSE (strictly falls back to persistence_24h if no model beats it)
+        # Champion Selection: lowest validation RMSE
         best_name = min(candidates.keys(), key=lambda k: candidates[k]["val"]["rmse"])
         champion = candidates[best_name]
         val_skill = rmse_skill_pct(champion["val"]["rmse"], base_val_scores["rmse"])
@@ -373,16 +382,34 @@ def train_city_suite(
             wind_test_preds[spec.name] = champion["test_pred"]
             wind_test_truth[spec.name] = y_te
 
-        # Explainability (SHAP + LIME): explain Champion if tabular, else best tabular model (LightGBM)
-        if not skip_explain and spec.name in {
-            "aqi",
-            "temperature_c",
-            "precipitation_mm",
-            "rain_probability_pct",
-            "humidity_pct",
-            "uv_index",
-            "wind_speed_kmh",
-        }:
+        # Export trailing 7-day (168h) Held-Out Predicted vs. Actual vs. Baseline overlay
+        if spec.name in BACKTEST_METRICS:
+            n_bt = min(168, len(te_idx))
+            bt_rows = te_idx[-n_bt:]
+            bt_ts = [
+                (pd.to_datetime(df.loc[int(i), "timestamp"], utc=True) + pd.Timedelta(hours=24)).isoformat()
+                for i in bt_rows
+            ]
+            bt_actual = (y_te[-n_bt:] * 100.0) if spec.task == "classification" else y_te[-n_bt:]
+            bt_pred = clip_predictions(champion["test_pred"][-n_bt:], spec.clip_min, spec.clip_max)
+            bt_base = clip_predictions(base_test_pred[-n_bt:], spec.clip_min, spec.clip_max)
+
+            backtest_metrics[spec.name] = {
+                "unit": spec.unit,
+                "champion_model": best_name,
+                "test_mae": champion["test"]["mae"],
+                "test_rmse": champion["test"]["rmse"],
+                "baseline_mae": base_test_scores["mae"],
+                "baseline_rmse": base_test_scores["rmse"],
+                "skill_pct": test_skill,
+                "target_timestamps_utc": bt_ts,
+                "actual": [round(float(v), 2) for v in bt_actual],
+                "predicted": [round(float(v), 2) for v in bt_pred],
+                "baseline": [round(float(v), 2) for v in bt_base],
+            }
+
+        # Explainability (SHAP + LIME)
+        if not skip_explain and spec.name in BACKTEST_METRICS:
             exp_name = best_name if best_name in {"lightgbm", "random_forest", "ridge"} else "lightgbm"
             exp_model = candidates[exp_name]["model"]
             exp_record = explain_tabular_model(
@@ -422,14 +449,12 @@ def train_city_suite(
             champion["test"]["r2"],
         )
 
-    # Evaluate reconstructed circular wind direction on Test set
     if "wind_u" in wind_test_preds and "wind_v" in wind_test_preds:
         n_min = min(len(wind_test_preds["wind_u"]), len(wind_test_preds["wind_v"]))
         _, pred_dir = reconstruct_wind(wind_test_preds["wind_u"][:n_min], wind_test_preds["wind_v"][:n_min])
         _, true_dir = reconstruct_wind(wind_test_truth["wind_u"][:n_min], wind_test_truth["wind_v"][:n_min])
         city_report["wind_direction_circular_mae_deg"] = circular_wind_direction_mae(true_dir, pred_dir)
 
-    # Compute mean validation skill across the 6 headline metrics for Champion/Challenger promotion
     headline = [
         "aqi",
         "temperature_c",
@@ -442,7 +467,6 @@ def train_city_suite(
     skills = [city_report["metrics"][m]["val_rmse_skill_pct"] for m in headline if m in city_report["metrics"]]
     city_report["mean_val_skill_pct"] = round(float(np.mean(skills)), 2) if skills else 0.0
 
-    # Fit 1h..24h trajectory models for smooth hourly dashboard curves
     curve_models = _fit_curve_models(df.iloc[train_pos], X_all[train_pos], horizon=24)
 
     bundle = {
@@ -455,12 +479,21 @@ def train_city_suite(
         "summary": city_report,
     }
 
-    # Save local model bundle (gitignored .joblib) + tracked JSON benchmark report
     city_art_dir = artifacts_dir / city_key
     city_art_dir.mkdir(parents=True, exist_ok=True)
     joblib.dump(bundle, city_art_dir / "champion_bundle.joblib", compress=3)
     with (city_art_dir / "metrics_report.json").open("w", encoding="utf-8") as f:
         json.dump(city_report, f, indent=2)
+    with (city_art_dir / "backtest_7d.json").open("w", encoding="utf-8") as f:
+        json.dump(
+            {
+                "city": city_key,
+                "trained_at_utc": city_report["trained_at_utc"],
+                "metrics": backtest_metrics,
+            },
+            f,
+            indent=2,
+        )
 
     return bundle, city_report, explain_records
 

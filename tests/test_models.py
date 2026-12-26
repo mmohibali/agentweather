@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import numpy as np
@@ -101,3 +102,10 @@ def test_mini_tournament_runs_all_five_families_and_explains(tmp_path: Path):
     assert len(explains) >= 5
     assert "shap_global_top10" in explains[0]
     assert "lime_latest_rules" in explains[0]
+
+    bt_path = tmp_path / "models" / "karachi" / "backtest_7d.json"
+    assert bt_path.exists()
+    bt_data = json.loads(bt_path.read_text(encoding="utf-8"))
+    assert "aqi" in bt_data["metrics"] and "temperature_c" in bt_data["metrics"]
+    aqi_bt = bt_data["metrics"]["aqi"]
+    assert len(aqi_bt["target_timestamps_utc"]) == len(aqi_bt["actual"]) == len(aqi_bt["predicted"]) == len(aqi_bt["baseline"]) > 10

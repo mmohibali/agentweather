@@ -60,6 +60,7 @@ jobs:
           [ -f /tmp/live_stage/tournament_summary.json ] || cp artifacts/models/tournament_summary.json /tmp/live_stage/
           [ -f /tmp/live_stage/explainability_summary.json ] || cp artifacts/explainability/explainability_summary.json /tmp/live_stage/
           [ -f /tmp/live_stage/eda_summary.json ] || cp artifacts/eda/eda_summary.json /tmp/live_stage/
+          [ -f /tmp/live_stage/backtest_series.json ] || ([ -f artifacts/models/backtest_series.json ] && cp artifacts/models/backtest_series.json /tmp/live_stage/ || true)
           cp artifacts/agents/latest_run.json /tmp/live_stage/latest_run.json
 
           cd /tmp/live_stage

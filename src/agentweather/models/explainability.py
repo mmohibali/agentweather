@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import warnings
 from pathlib import Path
 from typing import Any
@@ -23,7 +24,54 @@ BORDER_SUBTLE = "#232A36"
 TEXT_PRIMARY = "#E6E8EB"
 TEXT_MUTED = "#8B949E"
 POS_COLOR = "#E07A5F"  # pushes forecast UP
-NEG_COLOR = "#3B82F6"  # pushes forecast DOWN
+NEG_COLOR = "#38BDF8"  # pushes forecast DOWN
+
+_PRETTY_MAP: dict[str, str] = {
+    "aqi": "US AQI",
+    "temperature_c": "Temp",
+    "humidity_pct": "Humidity",
+    "precipitation_mm": "Rain",
+    "rain_probability_pct": "Rain Prob",
+    "uv_index": "UV Index",
+    "wind_speed_kmh": "Wind Speed",
+    "surface_pressure_hpa": "Pressure",
+    "cloud_cover_pct": "Cloud Cover",
+    "dew_point_c": "Dew Point",
+    "dew_point_spread_c": "Dew Spread",
+    "shortwave_radiation_wm2": "Solar Rad",
+    "pm2_5": "PM2.5",
+    "pm10": "PM10",
+    "so2": "SO2",
+    "no2": "NO2",
+    "o3": "Ozone",
+    "co": "CO",
+    "doy_cos": "Season (cos)",
+    "doy_sin": "Season (sin)",
+    "month_cos": "Month (cos)",
+    "month_sin": "Month (sin)",
+    "hour_local_sin": "Local Hour (sin)",
+    "hour_local_cos": "Local Hour (cos)",
+    "hour_utc_sin": "UTC Hour (sin)",
+    "hour_utc_cos": "UTC Hour (cos)",
+    "wind_u": "Wind U",
+    "wind_v": "Wind V",
+    "aqi_humidity_interaction": "AQI × Humidity",
+}
+
+
+def _pretty_feature_name(name: str) -> str:
+    if name in _PRETTY_MAP:
+        return _PRETTY_MAP[name]
+    out = name
+    out = re.sub(r"_roll(\d+)_mean$", r" \1h Mean", out)
+    out = re.sub(r"_roll(\d+)_std$", r" \1h Std", out)
+    out = re.sub(r"_roll(\d+)_max$", r" \1h Max", out)
+    out = re.sub(r"_roll(\d+)_sum$", r" \1h Sum", out)
+    out = re.sub(r"_lag_(\d+h)$", r" (Lag \1)", out)
+    out = re.sub(r"_diff_(\d+h)$", r" (\1 Δ)", out)
+    for raw, pretty in sorted(_PRETTY_MAP.items(), key=lambda x: len(x[0]), reverse=True):
+        out = re.sub(rf"\b{re.escape(raw)}\b", pretty, out)
+    return out.replace("_", " ").strip()
 
 
 def _extract_shap_matrix(shap_vals: Any) -> np.ndarray:
@@ -59,7 +107,6 @@ def explain_tabular_model(
     X_sample = X_eval[eval_idx]
     X_latest = X_eval[-1:]
 
-    # 1. Compute SHAP values (TreeExplainer for LightGBM/RF; LinearExplainer for Ridge/Logistic)
     shap_matrix: np.ndarray | None = None
     latest_shap: np.ndarray | None = None
     try:
@@ -110,12 +157,10 @@ def explain_tabular_model(
             for i in latest_order
         ]
 
-        # Plot clean dual-panel SHAP summary (Global + Latest Instance)
         fig_file = out_dir / f"shap_{city}_{metric}.png"
         _plot_shap_card(global_top, latest_top, city, metric, model_name, fig_file)
         chart_path = str(fig_file.name)
 
-    # 2. Compute LIME local explanation for the latest forecast instance
     lime_top: list[dict[str, Any]] = []
     try:
         mode = "classification" if task == "classification" else "regression"
@@ -170,35 +215,34 @@ def _plot_shap_card(
             "grid.alpha": 0.06,
         }
     )
-    fig, axes = plt.subplots(1, 2, figsize=(13.5, 4.6))
+    fig, axes = plt.subplots(1, 2, figsize=(14.0, 4.8))
+    metric_lbl = _pretty_feature_name(metric)
     fig.suptitle(
-        f"SHAP Explainability — {city.title()} · {metric} ({model_name})",
+        f"SHAP Attribution — {city.title()} · {metric_lbl} ({model_name})",
         fontsize=12.5,
         fontweight="bold",
         y=0.98,
     )
 
-    # Panel 1: Global Mean |SHAP|
-    g_feats = [d["feature"] for d in reversed(global_top)]
+    g_feats = [_pretty_feature_name(d["feature"]) for d in reversed(global_top)]
     g_vals = [d["mean_abs_shap"] for d in reversed(global_top)]
     axes[0].barh(g_feats, g_vals, color="#3B82F6", height=0.62)
     axes[0].set_title("Global Feature Importance (Mean |SHAP|)")
     axes[0].set_xlabel("Mean |SHAP Contribution|")
 
-    # Panel 2: Latest Forecast Local Drivers
-    l_feats = [d["feature"] for d in reversed(latest_top)]
+    l_feats = [_pretty_feature_name(d["feature"]) for d in reversed(latest_top)]
     l_vals = [d["shap_value"] for d in reversed(latest_top)]
     l_colors = [POS_COLOR if v >= 0 else NEG_COLOR for v in l_vals]
     axes[1].barh(l_feats, l_vals, color=l_colors, height=0.62)
     axes[1].axvline(0.0, color=TEXT_MUTED, linewidth=0.9)
-    axes[1].set_title("Latest Forecast Drivers (+ Up / - Down)")
+    axes[1].set_title("Latest Forecast Drivers (+ Raises / - Lowers)")
     axes[1].set_xlabel("SHAP Impact on 24h Forecast")
 
     axes[0].xaxis.set_major_locator(MaxNLocator(nbins=5))
     axes[1].xaxis.set_major_locator(MaxNLocator(nbins=5))
 
-    fig.tight_layout(rect=[0, 0, 1, 0.93])
-    fig.savefig(out_path, dpi=150, facecolor=BG_CANVAS)
+    fig.tight_layout(rect=[0.02, 0.01, 0.99, 0.93], w_pad=2.8)
+    fig.savefig(out_path, dpi=150, facecolor=BG_CANVAS, bbox_inches="tight", pad_inches=0.2)
     plt.close(fig)
 
 

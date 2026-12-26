@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import joblib
@@ -15,6 +16,7 @@ from agentweather.agents.drift_agent import (
 )
 from agentweather.agents.graph import build_agent_graph
 from agentweather.agents.llm import GroqLLMClient
+from agentweather.agents.report_agent import run_report_agent
 from agentweather.config import load_cities, load_thresholds
 
 
@@ -302,6 +304,8 @@ def test_end_to_end_langgraph_orchestration_with_mocked_llm(tmp_path: Path, monk
     )
     state = graph.invoke({})
     assert "karachi" in state["forecasts"]
+    assert len(state["forecasts"]["karachi"]["observed_history_timestamps_utc"]) == 72
+    assert len(state["forecasts"]["karachi"]["observed_history_curves"]["aqi"]) == 72
     assert state["alerts"]["karachi"]["max_severity"] == "ADVISORY"
     assert state["drift"]["karachi"]["data_drift"]["status"] == "HEALTHY"
     assert state["reports"]["cities"]["karachi"]["briefing_markdown"] == "Mocked LLM response."
@@ -312,3 +316,60 @@ def test_end_to_end_langgraph_orchestration_with_mocked_llm(tmp_path: Path, monk
         for ev in state["drift_log_rows"]
     )
     assert any(ev["drift_type"] == "model_drift_rmse_ratio" for ev in state["drift_log_rows"])
+
+
+def test_report_agent_output_and_prompt_contain_no_ml_jargon(monkeypatch, tmp_path: Path):
+    client = GroqLLMClient(api_key="fake-key")
+    captured: dict[str, str] = {}
+
+    def _capture_boom(sys_p, usr_p, *args, **kwargs):
+        captured["system"] = sys_p
+        captured["user"] = usr_p
+        raise TimeoutError("Force fallback inspection")
+
+    monkeypatch.setattr(client, "_post_completion", _capture_boom)
+
+    explain_path = tmp_path / "explain.json"
+    explain_path.write_text(
+        '[{"city":"lahore","metric":"aqi","shap_latest_drivers":[{"feature":"pm2_5","shap_value":19.75},{"feature":"doy_cos","shap_value":13.61}]}]',
+        encoding="utf-8",
+    )
+
+    forecasts = {
+        "lahore": {
+            "display_name": "Lahore",
+            "timezone": "Asia/Karachi",
+            "origin_timestamp_utc": "2026-12-26T17:00:00+00:00",
+            "target_timestamp_utc": "2026-12-27T17:00:00+00:00",
+            "current_observation": {
+                "timestamp_utc": "2026-12-26T17:00:00+00:00",
+                "aqi": 164.0,
+                "temperature_c": 12.4,
+                "humidity_pct": 91.0,
+                "wind_speed_kmh": 1.6,
+                "wind_direction_deg": 70.0,
+                "uv_index": 0.0,
+            },
+            "forecast_24h": {
+                "aqi": 185.0,
+                "temperature_c": 12.5,
+                "humidity_pct": 88.0,
+                "rain_probability_pct": 4.0,
+                "precipitation_mm": 0.12,
+                "wind_speed_kmh": 3.8,
+                "wind_direction_deg": 297.0,
+                "uv_index": 0.0,
+            },
+        }
+    }
+    alerts = {"lahore": {"max_severity": "WARNING", "active_alert_count": 1, "hazards": []}}
+    drift = {"lahore": {"data_drift": {"status": "CRITICAL_DRIFT", "max_psi": 0.8}, "retrain_recommended": True}}
+
+    reports, _ = run_report_agent(forecasts, alerts, drift, explain_path, client)
+    outlook = reports["cities"]["lahore"]["briefing_markdown"]
+
+    for forbidden in ("SHAP", "PSI", "drift", "drifted", "doy_cos", "pm2_5"):
+        pattern = rf"\b{re.escape(forbidden)}\b"
+        assert not re.search(pattern, outlook, re.IGNORECASE), f"Jargon '{forbidden}' leaked into public weather outlook"
+        assert not re.search(pattern, captured["user"], re.IGNORECASE), f"Jargon '{forbidden}' leaked into user prompt"
+    assert "elevated fine particulate buildup" in outlook.lower()
