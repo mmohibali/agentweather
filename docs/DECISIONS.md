@@ -74,7 +74,7 @@ This living document logs every major engineering decision, the alternatives con
   - Upweighted `BCEWithLogitsLoss(pos_weight)` gave PyTorch LSTM top test ROC-AUC on rain occurrence (Karachi 0.8864, London 0.5907) at the cost of probability calibration (higher Brier/RMSE), validating our selection of calibrated Random Forest/Logistic champions for `rain_probability_pct`.
   - Linear models on London (`Europe/London`) split opposing weights across nearly collinear `hour_utc_sin` and `hour_local_sin` in winter, whereas tree SHAP explanations remained sparse and directly interpretable.
 
-  ## ADR-011: LangGraph 4-Agent Orchestration, Groq Model Migration & Seasonal Laplace PSI
+## ADR-011: LangGraph 4-Agent Orchestration, Groq Model Migration & Seasonal Laplace PSI
 - **Date:** 2026-12-25
 - **Status:** Accepted & Verified
 - **Decisions:**
