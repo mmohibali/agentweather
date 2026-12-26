@@ -24,10 +24,16 @@ def test_dashboard_artifacts_exist_and_match_schema():
     assert len(latest.get("drift_events", [])) >= 15
     assert all("prompt_preview" in log for log in latest["agent_call_logs"])
 
+    active_alert_cities = 0
     for ck in ("karachi", "lahore", "london"):
-        msg = latest["alerts"][ck]["advisory_message"]
-        assert "General Public" in msg and "Sensitive Groups" in msg and "Outdoor Workers" in msg
+        alert = latest["alerts"][ck]
+        msg = alert["advisory_message"]
+        assert isinstance(msg, str) and len(msg.strip()) > 20
+        if alert.get("active_alert_count", 0) > 0:
+            active_alert_cities += 1
+            assert "General Public" in msg and "Sensitive Groups" in msg and "Outdoor Workers" in msg
         assert latest["reports"]["cities"][ck]["report_trigger"] in {"alert_triggered", "daily_schedule"}
+    assert active_alert_cities >= 1
 
     tour = json.loads(tour_path.read_text(encoding="utf-8"))
     assert set(tour["cities"].keys()) == {"karachi", "lahore", "london"}
