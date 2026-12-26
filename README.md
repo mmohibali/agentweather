@@ -2,7 +2,7 @@
 
 Serverless multi-city weather and air-quality forecasting platform predicting **six atmospheric metrics 24 hours ahead** across **Karachi**, **Lahore**, and **London**—combining **Hopsworks Feature Store & Model Registry**, a **5-family ML tournament** (SARIMAX, Ridge, Random Forest, LightGBM, PyTorch LSTM), **SHAP & LIME explainability**, a **4-agent LangGraph layer** on Groq, **GitHub Actions CI/CD**, and an operational **Streamlit** console.
 
-> **Live Dashboard:** `https://<your-app-name>.streamlit.app` *(updated immediately upon Streamlit Community Cloud deployment)*  
+> **Live Dashboard:** `https://agentweather-mohibali.streamlit.app`
 > **Full Technical Report:** [`REPORT.md`](REPORT.md) · **Architectural Decisions:** [`docs/DECISIONS.md`](docs/DECISIONS.md) · **Validation Log:** [`docs/VALIDATION_LOG.md`](docs/VALIDATION_LOG.md)
 
 ---
