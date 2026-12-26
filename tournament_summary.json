@@ -1,0 +1,2589 @@
+{
+  "cities": {
+    "karachi": {
+      "city": "karachi",
+      "trained_at_utc": "2026-12-26T18:14:35.399391+00:00",
+      "total_rows": 17540,
+      "split_sizes": {
+        "train": 12278,
+        "val": 2631,
+        "test": 2631
+      },
+      "split_ranges_utc": {
+        "train": [
+          "2024-12-24 00:00:00+00:00",
+          "2026-05-19 13:00:00+00:00"
+        ],
+        "val": [
+          "2026-05-19 14:00:00+00:00",
+          "2026-09-06 04:00:00+00:00"
+        ],
+        "test": [
+          "2026-09-06 05:00:00+00:00",
+          "2026-12-25 17:00:00+00:00"
+        ]
+      },
+      "feature_count": 113,
+      "metrics": {
+        "aqi": {
+          "unit": "US AQI",
+          "task": "regression",
+          "champion_model": "lightgbm",
+          "champion_family": "classical_boosting",
+          "beats_baseline_val": true,
+          "val_rmse_skill_pct": 14.97,
+          "test_rmse_skill_pct": 23.49,
+          "candidates": {
+            "persistence_24h": {
+              "family": "baseline",
+              "val": {
+                "rmse": 7.506,
+                "mae": 5.4759,
+                "r2": 0.5091
+              },
+              "test": {
+                "rmse": 18.082,
+                "mae": 12.8339,
+                "r2": 0.3505
+              }
+            },
+            "sarimax": {
+              "family": "statistical",
+              "val": {
+                "rmse": 7.0011,
+                "mae": 5.3627,
+                "r2": 0.5729
+              },
+              "test": {
+                "rmse": 17.4019,
+                "mae": 12.5385,
+                "r2": 0.3984
+              }
+            },
+            "ridge": {
+              "family": "classical_linear",
+              "val": {
+                "rmse": 7.0103,
+                "mae": 5.4211,
+                "r2": 0.5718
+              },
+              "test": {
+                "rmse": 13.3838,
+                "mae": 9.9373,
+                "r2": 0.6441
+              }
+            },
+            "random_forest": {
+              "family": "classical_tree",
+              "val": {
+                "rmse": 6.8298,
+                "mae": 5.0058,
+                "r2": 0.5936
+              },
+              "test": {
+                "rmse": 13.9758,
+                "mae": 10.583,
+                "r2": 0.612
+              }
+            },
+            "lightgbm": {
+              "family": "classical_boosting",
+              "val": {
+                "rmse": 6.3822,
+                "mae": 4.7487,
+                "r2": 0.6451
+              },
+              "test": {
+                "rmse": 13.8349,
+                "mae": 10.3525,
+                "r2": 0.6197
+              }
+            },
+            "pytorch_lstm": {
+              "family": "deep_learning",
+              "val": {
+                "rmse": 7.553,
+                "mae": 5.542,
+                "r2": 0.5029
+              },
+              "test": {
+                "rmse": 14.434,
+                "mae": 10.6261,
+                "r2": 0.5861
+              }
+            }
+          }
+        },
+        "temperature_c": {
+          "unit": "\u00b0C",
+          "task": "regression",
+          "champion_model": "random_forest",
+          "champion_family": "classical_tree",
+          "beats_baseline_val": true,
+          "val_rmse_skill_pct": 5.65,
+          "test_rmse_skill_pct": 1.92,
+          "candidates": {
+            "persistence_24h": {
+              "family": "baseline",
+              "val": {
+                "rmse": 0.5416,
+                "mae": 0.3761,
+                "r2": 0.917
+              },
+              "test": {
+                "rmse": 1.2183,
+                "mae": 0.8853,
+                "r2": 0.9199
+              }
+            },
+            "sarimax": {
+              "family": "statistical",
+              "val": {
+                "rmse": 0.6677,
+                "mae": 0.493,
+                "r2": 0.8739
+              },
+              "test": {
+                "rmse": 1.3241,
+                "mae": 0.9423,
+                "r2": 0.9054
+              }
+            },
+            "ridge": {
+              "family": "classical_linear",
+              "val": {
+                "rmse": 0.5506,
+                "mae": 0.4004,
+                "r2": 0.9143
+              },
+              "test": {
+                "rmse": 1.1514,
+                "mae": 0.8504,
+                "r2": 0.9285
+              }
+            },
+            "random_forest": {
+              "family": "classical_tree",
+              "val": {
+                "rmse": 0.511,
+                "mae": 0.3647,
+                "r2": 0.9261
+              },
+              "test": {
+                "rmse": 1.1949,
+                "mae": 0.8737,
+                "r2": 0.923
+              }
+            },
+            "lightgbm": {
+              "family": "classical_boosting",
+              "val": {
+                "rmse": 0.5169,
+                "mae": 0.3685,
+                "r2": 0.9244
+              },
+              "test": {
+                "rmse": 1.1962,
+                "mae": 0.8861,
+                "r2": 0.9228
+              }
+            },
+            "pytorch_lstm": {
+              "family": "deep_learning",
+              "val": {
+                "rmse": 0.6324,
+                "mae": 0.4724,
+                "r2": 0.8869
+              },
+              "test": {
+                "rmse": 1.3391,
+                "mae": 0.9951,
+                "r2": 0.9033
+              }
+            }
+          }
+        },
+        "precipitation_mm": {
+          "unit": "mm/h",
+          "task": "regression",
+          "champion_model": "pytorch_lstm",
+          "champion_family": "deep_learning",
+          "beats_baseline_val": true,
+          "val_rmse_skill_pct": 20.81,
+          "test_rmse_skill_pct": 25.47,
+          "candidates": {
+            "persistence_24h": {
+              "family": "baseline",
+              "val": {
+                "rmse": 0.062,
+                "mae": 0.0278,
+                "r2": -0.4085
+              },
+              "test": {
+                "rmse": 0.0691,
+                "mae": 0.0078,
+                "r2": -0.8247
+              }
+            },
+            "sarimax": {
+              "family": "statistical",
+              "val": {
+                "rmse": 0.0531,
+                "mae": 0.0291,
+                "r2": -0.0325
+              },
+              "test": {
+                "rmse": 0.0517,
+                "mae": 0.016,
+                "r2": -0.0213
+              }
+            },
+            "ridge": {
+              "family": "classical_linear",
+              "val": {
+                "rmse": 0.078,
+                "mae": 0.0555,
+                "r2": -1.2307
+              },
+              "test": {
+                "rmse": 0.0662,
+                "mae": 0.0302,
+                "r2": -0.6699
+              }
+            },
+            "random_forest": {
+              "family": "classical_tree",
+              "val": {
+                "rmse": 0.0621,
+                "mae": 0.0398,
+                "r2": -0.4142
+              },
+              "test": {
+                "rmse": 0.0547,
+                "mae": 0.0137,
+                "r2": -0.1411
+              }
+            },
+            "lightgbm": {
+              "family": "classical_boosting",
+              "val": {
+                "rmse": 0.0519,
+                "mae": 0.0399,
+                "r2": 0.0128
+              },
+              "test": {
+                "rmse": 0.0571,
+                "mae": 0.0298,
+                "r2": -0.2448
+              }
+            },
+            "pytorch_lstm": {
+              "family": "deep_learning",
+              "val": {
+                "rmse": 0.0491,
+                "mae": 0.0335,
+                "r2": 0.118
+              },
+              "test": {
+                "rmse": 0.0515,
+                "mae": 0.0118,
+                "r2": -0.0104
+              }
+            }
+          }
+        },
+        "rain_probability_pct": {
+          "unit": "%",
+          "task": "classification",
+          "champion_model": "random_forest",
+          "champion_family": "classical_tree",
+          "beats_baseline_val": true,
+          "val_rmse_skill_pct": 24.24,
+          "test_rmse_skill_pct": 25.22,
+          "candidates": {
+            "persistence_24h": {
+              "family": "baseline",
+              "val": {
+                "rmse": 44.7978,
+                "mae": 20.0684,
+                "r2": -0.441,
+                "brier": 0.2007,
+                "roc_auc": 0.6361
+              },
+              "test": {
+                "rmse": 19.4957,
+                "mae": 3.8008,
+                "r2": -0.5541,
+                "brier": 0.038,
+                "roc_auc": 0.641
+              }
+            },
+            "sarimax": {
+              "family": "statistical",
+              "val": {
+                "rmse": 40.1086,
+                "mae": 18.0561,
+                "r2": -0.1551,
+                "brier": 0.1609,
+                "roc_auc": 0.6174
+              },
+              "test": {
+                "rmse": 15.6439,
+                "mae": 4.4078,
+                "r2": -0.0007,
+                "brier": 0.0245,
+                "roc_auc": 0.5886
+              }
+            },
+            "ridge": {
+              "family": "classical_linear",
+              "val": {
+                "rmse": 35.5531,
+                "mae": 25.7976,
+                "r2": 0.0924,
+                "brier": 0.1264,
+                "roc_auc": 0.7409
+              },
+              "test": {
+                "rmse": 14.6232,
+                "mae": 4.5302,
+                "r2": 0.1256,
+                "brier": 0.0214,
+                "roc_auc": 0.849
+              }
+            },
+            "random_forest": {
+              "family": "classical_tree",
+              "val": {
+                "rmse": 33.9374,
+                "mae": 24.9602,
+                "r2": 0.173,
+                "brier": 0.1152,
+                "roc_auc": 0.7805
+              },
+              "test": {
+                "rmse": 14.5798,
+                "mae": 5.3134,
+                "r2": 0.1308,
+                "brier": 0.0213,
+                "roc_auc": 0.8551
+              }
+            },
+            "lightgbm": {
+              "family": "classical_boosting",
+              "val": {
+                "rmse": 33.9526,
+                "mae": 22.9697,
+                "r2": 0.1723,
+                "brier": 0.1153,
+                "roc_auc": 0.7762
+              },
+              "test": {
+                "rmse": 14.6742,
+                "mae": 5.0775,
+                "r2": 0.1195,
+                "brier": 0.0215,
+                "roc_auc": 0.838
+              }
+            },
+            "pytorch_lstm": {
+              "family": "deep_learning",
+              "val": {
+                "rmse": 54.0857,
+                "mae": 43.8251,
+                "r2": -1.1004,
+                "brier": 0.2925,
+                "roc_auc": 0.7464
+              },
+              "test": {
+                "rmse": 20.7121,
+                "mae": 10.01,
+                "r2": -0.7541,
+                "brier": 0.0429,
+                "roc_auc": 0.8657
+              }
+            }
+          }
+        },
+        "humidity_pct": {
+          "unit": "%",
+          "task": "regression",
+          "champion_model": "lightgbm",
+          "champion_family": "classical_boosting",
+          "beats_baseline_val": true,
+          "val_rmse_skill_pct": 7.57,
+          "test_rmse_skill_pct": 8.51,
+          "candidates": {
+            "persistence_24h": {
+              "family": "baseline",
+              "val": {
+                "rmse": 3.8343,
+                "mae": 2.9559,
+                "r2": 0.795
+              },
+              "test": {
+                "rmse": 14.3236,
+                "mae": 9.5048,
+                "r2": 0.6038
+              }
+            },
+            "sarimax": {
+              "family": "statistical",
+              "val": {
+                "rmse": 4.3422,
+                "mae": 3.4189,
+                "r2": 0.7371
+              },
+              "test": {
+                "rmse": 14.3479,
+                "mae": 9.9181,
+                "r2": 0.6025
+              }
+            },
+            "ridge": {
+              "family": "classical_linear",
+              "val": {
+                "rmse": 4.26,
+                "mae": 3.3766,
+                "r2": 0.7469
+              },
+              "test": {
+                "rmse": 12.9382,
+                "mae": 10.0644,
+                "r2": 0.6768
+              }
+            },
+            "random_forest": {
+              "family": "classical_tree",
+              "val": {
+                "rmse": 3.6697,
+                "mae": 2.9069,
+                "r2": 0.8122
+              },
+              "test": {
+                "rmse": 13.2384,
+                "mae": 9.2362,
+                "r2": 0.6616
+              }
+            },
+            "lightgbm": {
+              "family": "classical_boosting",
+              "val": {
+                "rmse": 3.544,
+                "mae": 2.8105,
+                "r2": 0.8249
+              },
+              "test": {
+                "rmse": 13.1045,
+                "mae": 9.5465,
+                "r2": 0.6684
+              }
+            },
+            "pytorch_lstm": {
+              "family": "deep_learning",
+              "val": {
+                "rmse": 4.1252,
+                "mae": 3.2257,
+                "r2": 0.7627
+              },
+              "test": {
+                "rmse": 14.9584,
+                "mae": 10.7339,
+                "r2": 0.5679
+              }
+            }
+          }
+        },
+        "uv_index": {
+          "unit": "UV",
+          "task": "regression",
+          "champion_model": "lightgbm",
+          "champion_family": "classical_boosting",
+          "beats_baseline_val": true,
+          "val_rmse_skill_pct": 10.66,
+          "test_rmse_skill_pct": 2.42,
+          "candidates": {
+            "persistence_24h": {
+              "family": "baseline",
+              "val": {
+                "rmse": 0.6838,
+                "mae": 0.2954,
+                "r2": 0.9323
+              },
+              "test": {
+                "rmse": 0.3478,
+                "mae": 0.117,
+                "r2": 0.9748
+              }
+            },
+            "sarimax": {
+              "family": "statistical",
+              "val": {
+                "rmse": 0.6777,
+                "mae": 0.3198,
+                "r2": 0.9335
+              },
+              "test": {
+                "rmse": 0.3487,
+                "mae": 0.1508,
+                "r2": 0.9746
+              }
+            },
+            "ridge": {
+              "family": "classical_linear",
+              "val": {
+                "rmse": 0.6207,
+                "mae": 0.2924,
+                "r2": 0.9442
+              },
+              "test": {
+                "rmse": 0.3465,
+                "mae": 0.1544,
+                "r2": 0.975
+              }
+            },
+            "random_forest": {
+              "family": "classical_tree",
+              "val": {
+                "rmse": 0.6251,
+                "mae": 0.2772,
+                "r2": 0.9434
+              },
+              "test": {
+                "rmse": 0.3379,
+                "mae": 0.1221,
+                "r2": 0.9762
+              }
+            },
+            "lightgbm": {
+              "family": "classical_boosting",
+              "val": {
+                "rmse": 0.6109,
+                "mae": 0.2798,
+                "r2": 0.946
+              },
+              "test": {
+                "rmse": 0.3394,
+                "mae": 0.1385,
+                "r2": 0.976
+              }
+            },
+            "pytorch_lstm": {
+              "family": "deep_learning",
+              "val": {
+                "rmse": 0.6297,
+                "mae": 0.3001,
+                "r2": 0.9426
+              },
+              "test": {
+                "rmse": 0.4123,
+                "mae": 0.1871,
+                "r2": 0.9645
+              }
+            }
+          }
+        },
+        "wind_speed_kmh": {
+          "unit": "km/h",
+          "task": "regression",
+          "champion_model": "ridge",
+          "champion_family": "classical_linear",
+          "beats_baseline_val": true,
+          "val_rmse_skill_pct": 9.22,
+          "test_rmse_skill_pct": 10.38,
+          "candidates": {
+            "persistence_24h": {
+              "family": "baseline",
+              "val": {
+                "rmse": 2.8241,
+                "mae": 2.2712,
+                "r2": 0.3507
+              },
+              "test": {
+                "rmse": 3.1038,
+                "mae": 2.3691,
+                "r2": 0.2261
+              }
+            },
+            "sarimax": {
+              "family": "statistical",
+              "val": {
+                "rmse": 4.2357,
+                "mae": 3.5425,
+                "r2": -0.4607
+              },
+              "test": {
+                "rmse": 3.2913,
+                "mae": 2.6225,
+                "r2": 0.1298
+              }
+            },
+            "ridge": {
+              "family": "classical_linear",
+              "val": {
+                "rmse": 2.5638,
+                "mae": 2.0202,
+                "r2": 0.4649
+              },
+              "test": {
+                "rmse": 2.7816,
+                "mae": 2.1272,
+                "r2": 0.3785
+              }
+            },
+            "random_forest": {
+              "family": "classical_tree",
+              "val": {
+                "rmse": 2.6133,
+                "mae": 2.0676,
+                "r2": 0.444
+              },
+              "test": {
+                "rmse": 2.7742,
+                "mae": 2.1283,
+                "r2": 0.3818
+              }
+            },
+            "lightgbm": {
+              "family": "classical_boosting",
+              "val": {
+                "rmse": 2.7464,
+                "mae": 2.17,
+                "r2": 0.3859
+              },
+              "test": {
+                "rmse": 2.7259,
+                "mae": 2.0838,
+                "r2": 0.4031
+              }
+            },
+            "pytorch_lstm": {
+              "family": "deep_learning",
+              "val": {
+                "rmse": 2.6635,
+                "mae": 2.0958,
+                "r2": 0.4225
+              },
+              "test": {
+                "rmse": 2.9593,
+                "mae": 2.2966,
+                "r2": 0.2965
+              }
+            }
+          }
+        },
+        "wind_u": {
+          "unit": "km/h",
+          "task": "regression",
+          "champion_model": "random_forest",
+          "champion_family": "classical_tree",
+          "beats_baseline_val": true,
+          "val_rmse_skill_pct": 4.84,
+          "test_rmse_skill_pct": 5.96,
+          "candidates": {
+            "persistence_24h": {
+              "family": "baseline",
+              "val": {
+                "rmse": 3.3624,
+                "mae": 2.6441,
+                "r2": 0.2238
+              },
+              "test": {
+                "rmse": 4.8456,
+                "mae": 3.6077,
+                "r2": 0.4063
+              }
+            },
+            "sarimax": {
+              "family": "statistical",
+              "val": {
+                "rmse": 4.164,
+                "mae": 3.4889,
+                "r2": -0.1904
+              },
+              "test": {
+                "rmse": 5.4012,
+                "mae": 4.1536,
+                "r2": 0.2623
+              }
+            },
+            "ridge": {
+              "family": "classical_linear",
+              "val": {
+                "rmse": 3.3175,
+                "mae": 2.5822,
+                "r2": 0.2444
+              },
+              "test": {
+                "rmse": 4.4022,
+                "mae": 3.3974,
+                "r2": 0.5099
+              }
+            },
+            "random_forest": {
+              "family": "classical_tree",
+              "val": {
+                "rmse": 3.1998,
+                "mae": 2.5,
+                "r2": 0.297
+              },
+              "test": {
+                "rmse": 4.557,
+                "mae": 3.4912,
+                "r2": 0.4749
+              }
+            },
+            "lightgbm": {
+              "family": "classical_boosting",
+              "val": {
+                "rmse": 3.2024,
+                "mae": 2.5198,
+                "r2": 0.2959
+              },
+              "test": {
+                "rmse": 4.4521,
+                "mae": 3.501,
+                "r2": 0.4988
+              }
+            },
+            "pytorch_lstm": {
+              "family": "deep_learning",
+              "val": {
+                "rmse": 3.2406,
+                "mae": 2.5105,
+                "r2": 0.279
+              },
+              "test": {
+                "rmse": 4.9761,
+                "mae": 3.9028,
+                "r2": 0.3738
+              }
+            }
+          }
+        },
+        "wind_v": {
+          "unit": "km/h",
+          "task": "regression",
+          "champion_model": "lightgbm",
+          "champion_family": "classical_boosting",
+          "beats_baseline_val": true,
+          "val_rmse_skill_pct": 13.19,
+          "test_rmse_skill_pct": 8.21,
+          "candidates": {
+            "persistence_24h": {
+              "family": "baseline",
+              "val": {
+                "rmse": 2.7123,
+                "mae": 2.0768,
+                "r2": 0.4118
+              },
+              "test": {
+                "rmse": 3.5069,
+                "mae": 2.685,
+                "r2": 0.5762
+              }
+            },
+            "sarimax": {
+              "family": "statistical",
+              "val": {
+                "rmse": 4.2723,
+                "mae": 3.5688,
+                "r2": -0.4594
+              },
+              "test": {
+                "rmse": 4.2896,
+                "mae": 3.5937,
+                "r2": 0.3659
+              }
+            },
+            "ridge": {
+              "family": "classical_linear",
+              "val": {
+                "rmse": 2.4799,
+                "mae": 1.9547,
+                "r2": 0.5083
+              },
+              "test": {
+                "rmse": 3.3653,
+                "mae": 2.6423,
+                "r2": 0.6097
+              }
+            },
+            "random_forest": {
+              "family": "classical_tree",
+              "val": {
+                "rmse": 2.4321,
+                "mae": 1.8692,
+                "r2": 0.527
+              },
+              "test": {
+                "rmse": 3.1039,
+                "mae": 2.4146,
+                "r2": 0.668
+              }
+            },
+            "lightgbm": {
+              "family": "classical_boosting",
+              "val": {
+                "rmse": 2.3545,
+                "mae": 1.8052,
+                "r2": 0.5567
+              },
+              "test": {
+                "rmse": 3.2191,
+                "mae": 2.5063,
+                "r2": 0.6429
+              }
+            },
+            "pytorch_lstm": {
+              "family": "deep_learning",
+              "val": {
+                "rmse": 2.7029,
+                "mae": 2.077,
+                "r2": 0.4158
+              },
+              "test": {
+                "rmse": 4.1046,
+                "mae": 3.1428,
+                "r2": 0.4194
+              }
+            }
+          }
+        }
+      },
+      "wind_direction_circular_mae_deg": 29.68,
+      "mean_val_skill_pct": 13.3
+    },
+    "lahore": {
+      "city": "lahore",
+      "trained_at_utc": "2026-12-26T18:18:23.559956+00:00",
+      "total_rows": 17540,
+      "split_sizes": {
+        "train": 12278,
+        "val": 2631,
+        "test": 2631
+      },
+      "split_ranges_utc": {
+        "train": [
+          "2024-12-24 00:00:00+00:00",
+          "2026-05-19 13:00:00+00:00"
+        ],
+        "val": [
+          "2026-05-19 14:00:00+00:00",
+          "2026-09-06 04:00:00+00:00"
+        ],
+        "test": [
+          "2026-09-06 05:00:00+00:00",
+          "2026-12-25 17:00:00+00:00"
+        ]
+      },
+      "feature_count": 113,
+      "metrics": {
+        "aqi": {
+          "unit": "US AQI",
+          "task": "regression",
+          "champion_model": "lightgbm",
+          "champion_family": "classical_boosting",
+          "beats_baseline_val": true,
+          "val_rmse_skill_pct": 27.61,
+          "test_rmse_skill_pct": 11.27,
+          "candidates": {
+            "persistence_24h": {
+              "family": "baseline",
+              "val": {
+                "rmse": 36.3294,
+                "mae": 22.1764,
+                "r2": -0.031
+              },
+              "test": {
+                "rmse": 34.6679,
+                "mae": 23.6404,
+                "r2": 0.4194
+              }
+            },
+            "sarimax": {
+              "family": "statistical",
+              "val": {
+                "rmse": 38.4545,
+                "mae": 23.7692,
+                "r2": -0.1552
+              },
+              "test": {
+                "rmse": 36.1517,
+                "mae": 24.8557,
+                "r2": 0.3686
+              }
+            },
+            "ridge": {
+              "family": "classical_linear",
+              "val": {
+                "rmse": 27.4086,
+                "mae": 19.2242,
+                "r2": 0.4131
+              },
+              "test": {
+                "rmse": 25.6917,
+                "mae": 18.2833,
+                "r2": 0.6811
+              }
+            },
+            "random_forest": {
+              "family": "classical_tree",
+              "val": {
+                "rmse": 26.962,
+                "mae": 18.7717,
+                "r2": 0.4321
+              },
+              "test": {
+                "rmse": 34.1834,
+                "mae": 23.2053,
+                "r2": 0.4355
+              }
+            },
+            "lightgbm": {
+              "family": "classical_boosting",
+              "val": {
+                "rmse": 26.2977,
+                "mae": 18.4281,
+                "r2": 0.4597
+              },
+              "test": {
+                "rmse": 30.7593,
+                "mae": 20.9816,
+                "r2": 0.5429
+              }
+            },
+            "pytorch_lstm": {
+              "family": "deep_learning",
+              "val": {
+                "rmse": 29.764,
+                "mae": 20.6496,
+                "r2": 0.3079
+              },
+              "test": {
+                "rmse": 29.0375,
+                "mae": 21.2205,
+                "r2": 0.5926
+              }
+            }
+          }
+        },
+        "temperature_c": {
+          "unit": "\u00b0C",
+          "task": "regression",
+          "champion_model": "ridge",
+          "champion_family": "classical_linear",
+          "beats_baseline_val": true,
+          "val_rmse_skill_pct": 9.83,
+          "test_rmse_skill_pct": 6.61,
+          "candidates": {
+            "persistence_24h": {
+              "family": "baseline",
+              "val": {
+                "rmse": 2.4967,
+                "mae": 1.8214,
+                "r2": 0.5979
+              },
+              "test": {
+                "rmse": 1.3399,
+                "mae": 0.9373,
+                "r2": 0.9574
+              }
+            },
+            "sarimax": {
+              "family": "statistical",
+              "val": {
+                "rmse": 2.6355,
+                "mae": 2.0183,
+                "r2": 0.552
+              },
+              "test": {
+                "rmse": 1.7218,
+                "mae": 1.331,
+                "r2": 0.9296
+              }
+            },
+            "ridge": {
+              "family": "classical_linear",
+              "val": {
+                "rmse": 2.2513,
+                "mae": 1.618,
+                "r2": 0.6731
+              },
+              "test": {
+                "rmse": 1.2513,
+                "mae": 0.9322,
+                "r2": 0.9628
+              }
+            },
+            "random_forest": {
+              "family": "classical_tree",
+              "val": {
+                "rmse": 2.3048,
+                "mae": 1.676,
+                "r2": 0.6573
+              },
+              "test": {
+                "rmse": 1.2853,
+                "mae": 0.9169,
+                "r2": 0.9608
+              }
+            },
+            "lightgbm": {
+              "family": "classical_boosting",
+              "val": {
+                "rmse": 2.3037,
+                "mae": 1.7022,
+                "r2": 0.6576
+              },
+              "test": {
+                "rmse": 1.2416,
+                "mae": 0.9138,
+                "r2": 0.9634
+              }
+            },
+            "pytorch_lstm": {
+              "family": "deep_learning",
+              "val": {
+                "rmse": 2.3886,
+                "mae": 1.7796,
+                "r2": 0.632
+              },
+              "test": {
+                "rmse": 2.0829,
+                "mae": 1.6827,
+                "r2": 0.897
+              }
+            }
+          }
+        },
+        "precipitation_mm": {
+          "unit": "mm/h",
+          "task": "regression",
+          "champion_model": "ridge",
+          "champion_family": "classical_linear",
+          "beats_baseline_val": true,
+          "val_rmse_skill_pct": 26.49,
+          "test_rmse_skill_pct": 34.58,
+          "candidates": {
+            "persistence_24h": {
+              "family": "baseline",
+              "val": {
+                "rmse": 1.2078,
+                "mae": 0.2891,
+                "r2": -0.7755
+              },
+              "test": {
+                "rmse": 0.4664,
+                "mae": 0.0714,
+                "r2": -1.4373
+              }
+            },
+            "sarimax": {
+              "family": "statistical",
+              "val": {
+                "rmse": 0.9113,
+                "mae": 0.2026,
+                "r2": -0.0109
+              },
+              "test": {
+                "rmse": 0.2991,
+                "mae": 0.0714,
+                "r2": -0.0024
+              }
+            },
+            "ridge": {
+              "family": "classical_linear",
+              "val": {
+                "rmse": 0.8878,
+                "mae": 0.2613,
+                "r2": 0.0406
+              },
+              "test": {
+                "rmse": 0.3051,
+                "mae": 0.0968,
+                "r2": -0.0426
+              }
+            },
+            "random_forest": {
+              "family": "classical_tree",
+              "val": {
+                "rmse": 0.8901,
+                "mae": 0.3091,
+                "r2": 0.0355
+              },
+              "test": {
+                "rmse": 0.3777,
+                "mae": 0.115,
+                "r2": -0.5977
+              }
+            },
+            "lightgbm": {
+              "family": "classical_boosting",
+              "val": {
+                "rmse": 0.8906,
+                "mae": 0.3023,
+                "r2": 0.0346
+              },
+              "test": {
+                "rmse": 0.3097,
+                "mae": 0.0772,
+                "r2": -0.0742
+              }
+            },
+            "pytorch_lstm": {
+              "family": "deep_learning",
+              "val": {
+                "rmse": 0.896,
+                "mae": 0.3,
+                "r2": 0.0229
+              },
+              "test": {
+                "rmse": 0.3115,
+                "mae": 0.0903,
+                "r2": -0.0866
+              }
+            }
+          }
+        },
+        "rain_probability_pct": {
+          "unit": "%",
+          "task": "classification",
+          "champion_model": "random_forest",
+          "champion_family": "classical_tree",
+          "beats_baseline_val": true,
+          "val_rmse_skill_pct": 23.17,
+          "test_rmse_skill_pct": 24.84,
+          "candidates": {
+            "persistence_24h": {
+              "family": "baseline",
+              "val": {
+                "rmse": 46.2998,
+                "mae": 21.4367,
+                "r2": -0.4859,
+                "brier": 0.2144,
+                "roc_auc": 0.6285
+              },
+              "test": {
+                "rmse": 29.5024,
+                "mae": 8.7039,
+                "r2": -0.7161,
+                "brier": 0.087,
+                "roc_auc": 0.576
+              }
+            },
+            "sarimax": {
+              "family": "statistical",
+              "val": {
+                "rmse": 39.0853,
+                "mae": 20.2932,
+                "r2": -0.0589,
+                "brier": 0.1528,
+                "roc_auc": 0.598
+              },
+              "test": {
+                "rmse": 22.3198,
+                "mae": 9.0083,
+                "r2": 0.0178,
+                "brier": 0.0498,
+                "roc_auc": 0.568
+              }
+            },
+            "ridge": {
+              "family": "classical_linear",
+              "val": {
+                "rmse": 37.2318,
+                "mae": 21.599,
+                "r2": 0.0392,
+                "brier": 0.1386,
+                "roc_auc": 0.7009
+              },
+              "test": {
+                "rmse": 22.1794,
+                "mae": 7.9804,
+                "r2": 0.0301,
+                "brier": 0.0492,
+                "roc_auc": 0.7303
+              }
+            },
+            "random_forest": {
+              "family": "classical_tree",
+              "val": {
+                "rmse": 35.5739,
+                "mae": 23.6051,
+                "r2": 0.1228,
+                "brier": 0.1265,
+                "roc_auc": 0.7516
+              },
+              "test": {
+                "rmse": 22.1738,
+                "mae": 8.5914,
+                "r2": 0.0306,
+                "brier": 0.0492,
+                "roc_auc": 0.7292
+              }
+            },
+            "lightgbm": {
+              "family": "classical_boosting",
+              "val": {
+                "rmse": 36.6838,
+                "mae": 21.7881,
+                "r2": 0.0672,
+                "brier": 0.1346,
+                "roc_auc": 0.7359
+              },
+              "test": {
+                "rmse": 22.4414,
+                "mae": 7.7363,
+                "r2": 0.0071,
+                "brier": 0.0504,
+                "roc_auc": 0.713
+              }
+            },
+            "pytorch_lstm": {
+              "family": "deep_learning",
+              "val": {
+                "rmse": 47.7098,
+                "mae": 37.8697,
+                "r2": -0.5778,
+                "brier": 0.2276,
+                "roc_auc": 0.7297
+              },
+              "test": {
+                "rmse": 28.3648,
+                "mae": 20.5737,
+                "r2": -0.5863,
+                "brier": 0.0805,
+                "roc_auc": 0.6555
+              }
+            }
+          }
+        },
+        "humidity_pct": {
+          "unit": "%",
+          "task": "regression",
+          "champion_model": "ridge",
+          "champion_family": "classical_linear",
+          "beats_baseline_val": true,
+          "val_rmse_skill_pct": 7.88,
+          "test_rmse_skill_pct": 5.4,
+          "candidates": {
+            "persistence_24h": {
+              "family": "baseline",
+              "val": {
+                "rmse": 10.7594,
+                "mae": 7.7298,
+                "r2": 0.7615
+              },
+              "test": {
+                "rmse": 7.273,
+                "mae": 5.2645,
+                "r2": 0.7801
+              }
+            },
+            "sarimax": {
+              "family": "statistical",
+              "val": {
+                "rmse": 11.4674,
+                "mae": 9.0902,
+                "r2": 0.729
+              },
+              "test": {
+                "rmse": 9.3502,
+                "mae": 7.4043,
+                "r2": 0.6366
+              }
+            },
+            "ridge": {
+              "family": "classical_linear",
+              "val": {
+                "rmse": 9.9111,
+                "mae": 7.1373,
+                "r2": 0.7976
+              },
+              "test": {
+                "rmse": 6.8804,
+                "mae": 5.2175,
+                "r2": 0.8032
+              }
+            },
+            "random_forest": {
+              "family": "classical_tree",
+              "val": {
+                "rmse": 10.1408,
+                "mae": 7.3471,
+                "r2": 0.7881
+              },
+              "test": {
+                "rmse": 6.6802,
+                "mae": 4.9313,
+                "r2": 0.8145
+              }
+            },
+            "lightgbm": {
+              "family": "classical_boosting",
+              "val": {
+                "rmse": 9.9415,
+                "mae": 7.2415,
+                "r2": 0.7964
+              },
+              "test": {
+                "rmse": 6.5285,
+                "mae": 4.8193,
+                "r2": 0.8228
+              }
+            },
+            "pytorch_lstm": {
+              "family": "deep_learning",
+              "val": {
+                "rmse": 10.1971,
+                "mae": 7.6065,
+                "r2": 0.7858
+              },
+              "test": {
+                "rmse": 7.2603,
+                "mae": 5.5579,
+                "r2": 0.7809
+              }
+            }
+          }
+        },
+        "uv_index": {
+          "unit": "UV",
+          "task": "regression",
+          "champion_model": "ridge",
+          "champion_family": "classical_linear",
+          "beats_baseline_val": true,
+          "val_rmse_skill_pct": 10.4,
+          "test_rmse_skill_pct": 9.94,
+          "candidates": {
+            "persistence_24h": {
+              "family": "baseline",
+              "val": {
+                "rmse": 0.6626,
+                "mae": 0.2842,
+                "r2": 0.9341
+              },
+              "test": {
+                "rmse": 0.3542,
+                "mae": 0.1193,
+                "r2": 0.9511
+              }
+            },
+            "sarimax": {
+              "family": "statistical",
+              "val": {
+                "rmse": 0.668,
+                "mae": 0.349,
+                "r2": 0.933
+              },
+              "test": {
+                "rmse": 0.3645,
+                "mae": 0.1932,
+                "r2": 0.9482
+              }
+            },
+            "ridge": {
+              "family": "classical_linear",
+              "val": {
+                "rmse": 0.5937,
+                "mae": 0.299,
+                "r2": 0.9471
+              },
+              "test": {
+                "rmse": 0.319,
+                "mae": 0.1524,
+                "r2": 0.9603
+              }
+            },
+            "random_forest": {
+              "family": "classical_tree",
+              "val": {
+                "rmse": 0.6532,
+                "mae": 0.2984,
+                "r2": 0.9359
+              },
+              "test": {
+                "rmse": 0.3018,
+                "mae": 0.1124,
+                "r2": 0.9645
+              }
+            },
+            "lightgbm": {
+              "family": "classical_boosting",
+              "val": {
+                "rmse": 0.6469,
+                "mae": 0.3023,
+                "r2": 0.9371
+              },
+              "test": {
+                "rmse": 0.2931,
+                "mae": 0.1199,
+                "r2": 0.9665
+              }
+            },
+            "pytorch_lstm": {
+              "family": "deep_learning",
+              "val": {
+                "rmse": 0.7208,
+                "mae": 0.3703,
+                "r2": 0.922
+              },
+              "test": {
+                "rmse": 0.3589,
+                "mae": 0.1632,
+                "r2": 0.9498
+              }
+            }
+          }
+        },
+        "wind_speed_kmh": {
+          "unit": "km/h",
+          "task": "regression",
+          "champion_model": "ridge",
+          "champion_family": "classical_linear",
+          "beats_baseline_val": true,
+          "val_rmse_skill_pct": 21.67,
+          "test_rmse_skill_pct": 23.29,
+          "candidates": {
+            "persistence_24h": {
+              "family": "baseline",
+              "val": {
+                "rmse": 4.1989,
+                "mae": 3.1564,
+                "r2": -0.4211
+              },
+              "test": {
+                "rmse": 3.0891,
+                "mae": 2.2609,
+                "r2": -0.5952
+              }
+            },
+            "sarimax": {
+              "family": "statistical",
+              "val": {
+                "rmse": 3.4355,
+                "mae": 2.6821,
+                "r2": 0.0487
+              },
+              "test": {
+                "rmse": 3.0284,
+                "mae": 2.5258,
+                "r2": -0.5331
+              }
+            },
+            "ridge": {
+              "family": "classical_linear",
+              "val": {
+                "rmse": 3.2888,
+                "mae": 2.5269,
+                "r2": 0.1282
+              },
+              "test": {
+                "rmse": 2.3696,
+                "mae": 1.7807,
+                "r2": 0.0614
+              }
+            },
+            "random_forest": {
+              "family": "classical_tree",
+              "val": {
+                "rmse": 3.3313,
+                "mae": 2.5948,
+                "r2": 0.1055
+              },
+              "test": {
+                "rmse": 2.5159,
+                "mae": 1.9107,
+                "r2": -0.0581
+              }
+            },
+            "lightgbm": {
+              "family": "classical_boosting",
+              "val": {
+                "rmse": 3.3171,
+                "mae": 2.5617,
+                "r2": 0.1131
+              },
+              "test": {
+                "rmse": 2.3641,
+                "mae": 1.7946,
+                "r2": 0.0657
+              }
+            },
+            "pytorch_lstm": {
+              "family": "deep_learning",
+              "val": {
+                "rmse": 3.4877,
+                "mae": 2.6933,
+                "r2": 0.0195
+              },
+              "test": {
+                "rmse": 2.4135,
+                "mae": 1.8129,
+                "r2": 0.0263
+              }
+            }
+          }
+        },
+        "wind_u": {
+          "unit": "km/h",
+          "task": "regression",
+          "champion_model": "ridge",
+          "champion_family": "classical_linear",
+          "beats_baseline_val": true,
+          "val_rmse_skill_pct": 16.21,
+          "test_rmse_skill_pct": 17.21,
+          "candidates": {
+            "persistence_24h": {
+              "family": "baseline",
+              "val": {
+                "rmse": 5.6964,
+                "mae": 4.2572,
+                "r2": -0.2114
+              },
+              "test": {
+                "rmse": 4.42,
+                "mae": 3.3894,
+                "r2": -0.2075
+              }
+            },
+            "sarimax": {
+              "family": "statistical",
+              "val": {
+                "rmse": 5.3247,
+                "mae": 4.2541,
+                "r2": -0.0585
+              },
+              "test": {
+                "rmse": 3.81,
+                "mae": 3.1181,
+                "r2": 0.1028
+              }
+            },
+            "ridge": {
+              "family": "classical_linear",
+              "val": {
+                "rmse": 4.773,
+                "mae": 3.647,
+                "r2": 0.1495
+              },
+              "test": {
+                "rmse": 3.6594,
+                "mae": 2.8596,
+                "r2": 0.1724
+              }
+            },
+            "random_forest": {
+              "family": "classical_tree",
+              "val": {
+                "rmse": 4.8939,
+                "mae": 3.7983,
+                "r2": 0.1059
+              },
+              "test": {
+                "rmse": 3.8354,
+                "mae": 2.9855,
+                "r2": 0.0908
+              }
+            },
+            "lightgbm": {
+              "family": "classical_boosting",
+              "val": {
+                "rmse": 4.826,
+                "mae": 3.785,
+                "r2": 0.1305
+              },
+              "test": {
+                "rmse": 3.7039,
+                "mae": 2.9701,
+                "r2": 0.1521
+              }
+            },
+            "pytorch_lstm": {
+              "family": "deep_learning",
+              "val": {
+                "rmse": 4.9238,
+                "mae": 3.7812,
+                "r2": 0.0949
+              },
+              "test": {
+                "rmse": 3.9275,
+                "mae": 3.0607,
+                "r2": 0.0466
+              }
+            }
+          }
+        },
+        "wind_v": {
+          "unit": "km/h",
+          "task": "regression",
+          "champion_model": "pytorch_lstm",
+          "champion_family": "deep_learning",
+          "beats_baseline_val": true,
+          "val_rmse_skill_pct": 22.4,
+          "test_rmse_skill_pct": 17.9,
+          "candidates": {
+            "persistence_24h": {
+              "family": "baseline",
+              "val": {
+                "rmse": 5.2953,
+                "mae": 4.0064,
+                "r2": -0.5209
+              },
+              "test": {
+                "rmse": 3.5216,
+                "mae": 2.5519,
+                "r2": -0.3864
+              }
+            },
+            "sarimax": {
+              "family": "statistical",
+              "val": {
+                "rmse": 4.7598,
+                "mae": 3.8247,
+                "r2": -0.2288
+              },
+              "test": {
+                "rmse": 3.1246,
+                "mae": 2.3692,
+                "r2": -0.0914
+              }
+            },
+            "ridge": {
+              "family": "classical_linear",
+              "val": {
+                "rmse": 4.1268,
+                "mae": 3.135,
+                "r2": 0.0763
+              },
+              "test": {
+                "rmse": 2.7355,
+                "mae": 2.0103,
+                "r2": 0.1634
+              }
+            },
+            "random_forest": {
+              "family": "classical_tree",
+              "val": {
+                "rmse": 4.5164,
+                "mae": 3.3767,
+                "r2": -0.1064
+              },
+              "test": {
+                "rmse": 2.8078,
+                "mae": 2.0677,
+                "r2": 0.1187
+              }
+            },
+            "lightgbm": {
+              "family": "classical_boosting",
+              "val": {
+                "rmse": 4.2801,
+                "mae": 3.2843,
+                "r2": 0.0064
+              },
+              "test": {
+                "rmse": 2.8427,
+                "mae": 2.1297,
+                "r2": 0.0966
+              }
+            },
+            "pytorch_lstm": {
+              "family": "deep_learning",
+              "val": {
+                "rmse": 4.1093,
+                "mae": 3.0788,
+                "r2": 0.0841
+              },
+              "test": {
+                "rmse": 2.8912,
+                "mae": 2.1754,
+                "r2": 0.0655
+              }
+            }
+          }
+        }
+      },
+      "wind_direction_circular_mae_deg": 60.4,
+      "mean_val_skill_pct": 18.15
+    },
+    "london": {
+      "city": "london",
+      "trained_at_utc": "2026-12-26T18:22:01.654784+00:00",
+      "total_rows": 17540,
+      "split_sizes": {
+        "train": 12278,
+        "val": 2631,
+        "test": 2631
+      },
+      "split_ranges_utc": {
+        "train": [
+          "2024-12-24 00:00:00+00:00",
+          "2026-05-19 13:00:00+00:00"
+        ],
+        "val": [
+          "2026-05-19 14:00:00+00:00",
+          "2026-09-06 04:00:00+00:00"
+        ],
+        "test": [
+          "2026-09-06 05:00:00+00:00",
+          "2026-12-25 17:00:00+00:00"
+        ]
+      },
+      "feature_count": 113,
+      "metrics": {
+        "aqi": {
+          "unit": "US AQI",
+          "task": "regression",
+          "champion_model": "ridge",
+          "champion_family": "classical_linear",
+          "beats_baseline_val": true,
+          "val_rmse_skill_pct": 23.8,
+          "test_rmse_skill_pct": 33.39,
+          "candidates": {
+            "persistence_24h": {
+              "family": "baseline",
+              "val": {
+                "rmse": 11.2725,
+                "mae": 8.2657,
+                "r2": 0.2927
+              },
+              "test": {
+                "rmse": 14.0814,
+                "mae": 10.5637,
+                "r2": 0.3918
+              }
+            },
+            "sarimax": {
+              "family": "statistical",
+              "val": {
+                "rmse": 10.9959,
+                "mae": 8.0639,
+                "r2": 0.327
+              },
+              "test": {
+                "rmse": 13.7358,
+                "mae": 10.3106,
+                "r2": 0.4213
+              }
+            },
+            "ridge": {
+              "family": "classical_linear",
+              "val": {
+                "rmse": 8.5891,
+                "mae": 5.858,
+                "r2": 0.5894
+              },
+              "test": {
+                "rmse": 9.3794,
+                "mae": 7.5344,
+                "r2": 0.7302
+              }
+            },
+            "random_forest": {
+              "family": "classical_tree",
+              "val": {
+                "rmse": 9.4205,
+                "mae": 6.5528,
+                "r2": 0.506
+              },
+              "test": {
+                "rmse": 10.2575,
+                "mae": 8.1832,
+                "r2": 0.6773
+              }
+            },
+            "lightgbm": {
+              "family": "classical_boosting",
+              "val": {
+                "rmse": 8.6845,
+                "mae": 6.0083,
+                "r2": 0.5802
+              },
+              "test": {
+                "rmse": 9.7394,
+                "mae": 7.8307,
+                "r2": 0.7091
+              }
+            },
+            "pytorch_lstm": {
+              "family": "deep_learning",
+              "val": {
+                "rmse": 9.3616,
+                "mae": 6.6997,
+                "r2": 0.5122
+              },
+              "test": {
+                "rmse": 9.6734,
+                "mae": 7.4975,
+                "r2": 0.713
+              }
+            }
+          }
+        },
+        "temperature_c": {
+          "unit": "\u00b0C",
+          "task": "regression",
+          "champion_model": "ridge",
+          "champion_family": "classical_linear",
+          "beats_baseline_val": true,
+          "val_rmse_skill_pct": 4.4,
+          "test_rmse_skill_pct": 13.08,
+          "candidates": {
+            "persistence_24h": {
+              "family": "baseline",
+              "val": {
+                "rmse": 2.7206,
+                "mae": 2.1333,
+                "r2": 0.7198
+              },
+              "test": {
+                "rmse": 3.0101,
+                "mae": 2.2821,
+                "r2": 0.6486
+              }
+            },
+            "sarimax": {
+              "family": "statistical",
+              "val": {
+                "rmse": 3.2934,
+                "mae": 2.6228,
+                "r2": 0.5893
+              },
+              "test": {
+                "rmse": 3.3135,
+                "mae": 2.5468,
+                "r2": 0.5742
+              }
+            },
+            "ridge": {
+              "family": "classical_linear",
+              "val": {
+                "rmse": 2.6009,
+                "mae": 2.0408,
+                "r2": 0.7439
+              },
+              "test": {
+                "rmse": 2.6163,
+                "mae": 2.1237,
+                "r2": 0.7345
+              }
+            },
+            "random_forest": {
+              "family": "classical_tree",
+              "val": {
+                "rmse": 2.7938,
+                "mae": 2.178,
+                "r2": 0.7045
+              },
+              "test": {
+                "rmse": 2.9999,
+                "mae": 2.3439,
+                "r2": 0.651
+              }
+            },
+            "lightgbm": {
+              "family": "classical_boosting",
+              "val": {
+                "rmse": 2.8145,
+                "mae": 2.2025,
+                "r2": 0.7001
+              },
+              "test": {
+                "rmse": 2.6322,
+                "mae": 2.0471,
+                "r2": 0.7313
+              }
+            },
+            "pytorch_lstm": {
+              "family": "deep_learning",
+              "val": {
+                "rmse": 3.2123,
+                "mae": 2.4387,
+                "r2": 0.6093
+              },
+              "test": {
+                "rmse": 2.6707,
+                "mae": 2.0779,
+                "r2": 0.7234
+              }
+            }
+          }
+        },
+        "precipitation_mm": {
+          "unit": "mm/h",
+          "task": "regression",
+          "champion_model": "pytorch_lstm",
+          "champion_family": "deep_learning",
+          "beats_baseline_val": true,
+          "val_rmse_skill_pct": 26.38,
+          "test_rmse_skill_pct": 27.27,
+          "candidates": {
+            "persistence_24h": {
+              "family": "baseline",
+              "val": {
+                "rmse": 0.3404,
+                "mae": 0.09,
+                "r2": -0.7697
+              },
+              "test": {
+                "rmse": 0.6022,
+                "mae": 0.1924,
+                "r2": -1.0134
+              }
+            },
+            "sarimax": {
+              "family": "statistical",
+              "val": {
+                "rmse": 0.2553,
+                "mae": 0.0914,
+                "r2": 0.0042
+              },
+              "test": {
+                "rmse": 0.4278,
+                "mae": 0.1387,
+                "r2": -0.0161
+              }
+            },
+            "ridge": {
+              "family": "classical_linear",
+              "val": {
+                "rmse": 0.253,
+                "mae": 0.0868,
+                "r2": 0.0219
+              },
+              "test": {
+                "rmse": 0.4275,
+                "mae": 0.1699,
+                "r2": -0.0147
+              }
+            },
+            "random_forest": {
+              "family": "classical_tree",
+              "val": {
+                "rmse": 0.2878,
+                "mae": 0.1329,
+                "r2": -0.2653
+              },
+              "test": {
+                "rmse": 0.4199,
+                "mae": 0.1579,
+                "r2": 0.0212
+              }
+            },
+            "lightgbm": {
+              "family": "classical_boosting",
+              "val": {
+                "rmse": 0.2556,
+                "mae": 0.1041,
+                "r2": 0.0022
+              },
+              "test": {
+                "rmse": 0.4235,
+                "mae": 0.1526,
+                "r2": 0.0043
+              }
+            },
+            "pytorch_lstm": {
+              "family": "deep_learning",
+              "val": {
+                "rmse": 0.2506,
+                "mae": 0.0617,
+                "r2": 0.0406
+              },
+              "test": {
+                "rmse": 0.438,
+                "mae": 0.1326,
+                "r2": -0.0652
+              }
+            }
+          }
+        },
+        "rain_probability_pct": {
+          "unit": "%",
+          "task": "classification",
+          "champion_model": "ridge",
+          "champion_family": "classical_linear",
+          "beats_baseline_val": true,
+          "val_rmse_skill_pct": 26.3,
+          "test_rmse_skill_pct": 25.26,
+          "candidates": {
+            "persistence_24h": {
+              "family": "baseline",
+              "val": {
+                "rmse": 38.4516,
+                "mae": 14.7853,
+                "r2": -0.595,
+                "brier": 0.1479,
+                "roc_auc": 0.6069
+              },
+              "test": {
+                "rmse": 50.8387,
+                "mae": 25.8457,
+                "r2": -0.9119,
+                "brier": 0.2585,
+                "roc_auc": 0.5201
+              }
+            },
+            "sarimax": {
+              "family": "statistical",
+              "val": {
+                "rmse": 30.4761,
+                "mae": 21.5099,
+                "r2": -0.002,
+                "brier": 0.0929,
+                "roc_auc": 0.5366
+              },
+              "test": {
+                "rmse": 36.7742,
+                "mae": 25.8841,
+                "r2": -0.0004,
+                "brier": 0.1352,
+                "roc_auc": 0.4955
+              }
+            },
+            "ridge": {
+              "family": "classical_linear",
+              "val": {
+                "rmse": 28.3395,
+                "mae": 16.1419,
+                "r2": 0.1336,
+                "brier": 0.0803,
+                "roc_auc": 0.7468
+              },
+              "test": {
+                "rmse": 37.9979,
+                "mae": 26.1051,
+                "r2": -0.0681,
+                "brier": 0.1444,
+                "roc_auc": 0.5413
+              }
+            },
+            "random_forest": {
+              "family": "classical_tree",
+              "val": {
+                "rmse": 28.6731,
+                "mae": 18.5697,
+                "r2": 0.1131,
+                "brier": 0.0822,
+                "roc_auc": 0.7476
+              },
+              "test": {
+                "rmse": 36.7326,
+                "mae": 25.5447,
+                "r2": 0.0019,
+                "brier": 0.1349,
+                "roc_auc": 0.5939
+              }
+            },
+            "lightgbm": {
+              "family": "classical_boosting",
+              "val": {
+                "rmse": 28.4083,
+                "mae": 17.0079,
+                "r2": 0.1294,
+                "brier": 0.0807,
+                "roc_auc": 0.7782
+              },
+              "test": {
+                "rmse": 37.1755,
+                "mae": 24.0369,
+                "r2": -0.0223,
+                "brier": 0.1382,
+                "roc_auc": 0.5708
+              }
+            },
+            "pytorch_lstm": {
+              "family": "deep_learning",
+              "val": {
+                "rmse": 43.3924,
+                "mae": 39.3162,
+                "r2": -1.0313,
+                "brier": 0.1883,
+                "roc_auc": 0.707
+              },
+              "test": {
+                "rmse": 46.9932,
+                "mae": 43.5756,
+                "r2": -0.6336,
+                "brier": 0.2208,
+                "roc_auc": 0.5664
+              }
+            }
+          }
+        },
+        "humidity_pct": {
+          "unit": "%",
+          "task": "regression",
+          "champion_model": "random_forest",
+          "champion_family": "classical_tree",
+          "beats_baseline_val": true,
+          "val_rmse_skill_pct": 7.51,
+          "test_rmse_skill_pct": 19.85,
+          "candidates": {
+            "persistence_24h": {
+              "family": "baseline",
+              "val": {
+                "rmse": 12.3202,
+                "mae": 9.6089,
+                "r2": 0.5918
+              },
+              "test": {
+                "rmse": 10.8353,
+                "mae": 7.7951,
+                "r2": 0.3084
+              }
+            },
+            "sarimax": {
+              "family": "statistical",
+              "val": {
+                "rmse": 13.048,
+                "mae": 10.55,
+                "r2": 0.5421
+              },
+              "test": {
+                "rmse": 11.0139,
+                "mae": 8.595,
+                "r2": 0.2855
+              }
+            },
+            "ridge": {
+              "family": "classical_linear",
+              "val": {
+                "rmse": 11.5034,
+                "mae": 9.0651,
+                "r2": 0.6441
+              },
+              "test": {
+                "rmse": 8.6578,
+                "mae": 6.5781,
+                "r2": 0.5585
+              }
+            },
+            "random_forest": {
+              "family": "classical_tree",
+              "val": {
+                "rmse": 11.3945,
+                "mae": 9.0613,
+                "r2": 0.6508
+              },
+              "test": {
+                "rmse": 8.684,
+                "mae": 6.6031,
+                "r2": 0.5558
+              }
+            },
+            "lightgbm": {
+              "family": "classical_boosting",
+              "val": {
+                "rmse": 11.6903,
+                "mae": 9.3353,
+                "r2": 0.6324
+              },
+              "test": {
+                "rmse": 8.6568,
+                "mae": 6.6526,
+                "r2": 0.5586
+              }
+            },
+            "pytorch_lstm": {
+              "family": "deep_learning",
+              "val": {
+                "rmse": 11.8459,
+                "mae": 9.5258,
+                "r2": 0.6226
+              },
+              "test": {
+                "rmse": 8.9599,
+                "mae": 6.8096,
+                "r2": 0.5271
+              }
+            }
+          }
+        },
+        "uv_index": {
+          "unit": "UV",
+          "task": "regression",
+          "champion_model": "ridge",
+          "champion_family": "classical_linear",
+          "beats_baseline_val": true,
+          "val_rmse_skill_pct": 7.76,
+          "test_rmse_skill_pct": 8.63,
+          "candidates": {
+            "persistence_24h": {
+              "family": "baseline",
+              "val": {
+                "rmse": 0.6607,
+                "mae": 0.3032,
+                "r2": 0.8832
+              },
+              "test": {
+                "rmse": 0.3128,
+                "mae": 0.1126,
+                "r2": 0.7485
+              }
+            },
+            "sarimax": {
+              "family": "statistical",
+              "val": {
+                "rmse": 0.7976,
+                "mae": 0.4718,
+                "r2": 0.8299
+              },
+              "test": {
+                "rmse": 0.3207,
+                "mae": 0.2151,
+                "r2": 0.7357
+              }
+            },
+            "ridge": {
+              "family": "classical_linear",
+              "val": {
+                "rmse": 0.6094,
+                "mae": 0.333,
+                "r2": 0.9007
+              },
+              "test": {
+                "rmse": 0.2858,
+                "mae": 0.1232,
+                "r2": 0.79
+              }
+            },
+            "random_forest": {
+              "family": "classical_tree",
+              "val": {
+                "rmse": 0.683,
+                "mae": 0.3407,
+                "r2": 0.8752
+              },
+              "test": {
+                "rmse": 0.2717,
+                "mae": 0.0952,
+                "r2": 0.8103
+              }
+            },
+            "lightgbm": {
+              "family": "classical_boosting",
+              "val": {
+                "rmse": 0.6641,
+                "mae": 0.345,
+                "r2": 0.8821
+              },
+              "test": {
+                "rmse": 0.2681,
+                "mae": 0.0999,
+                "r2": 0.8153
+              }
+            },
+            "pytorch_lstm": {
+              "family": "deep_learning",
+              "val": {
+                "rmse": 0.7088,
+                "mae": 0.3898,
+                "r2": 0.8656
+              },
+              "test": {
+                "rmse": 0.3814,
+                "mae": 0.1531,
+                "r2": 0.6261
+              }
+            }
+          }
+        },
+        "wind_speed_kmh": {
+          "unit": "km/h",
+          "task": "regression",
+          "champion_model": "lightgbm",
+          "champion_family": "classical_boosting",
+          "beats_baseline_val": true,
+          "val_rmse_skill_pct": 22.94,
+          "test_rmse_skill_pct": 19.15,
+          "candidates": {
+            "persistence_24h": {
+              "family": "baseline",
+              "val": {
+                "rmse": 5.0371,
+                "mae": 4.039,
+                "r2": -0.2859
+              },
+              "test": {
+                "rmse": 5.8675,
+                "mae": 4.7206,
+                "r2": -0.2466
+              }
+            },
+            "sarimax": {
+              "family": "statistical",
+              "val": {
+                "rmse": 4.2045,
+                "mae": 3.3955,
+                "r2": 0.1041
+              },
+              "test": {
+                "rmse": 4.9275,
+                "mae": 3.9765,
+                "r2": 0.1208
+              }
+            },
+            "ridge": {
+              "family": "classical_linear",
+              "val": {
+                "rmse": 3.963,
+                "mae": 3.1619,
+                "r2": 0.2041
+              },
+              "test": {
+                "rmse": 4.867,
+                "mae": 3.929,
+                "r2": 0.1423
+              }
+            },
+            "random_forest": {
+              "family": "classical_tree",
+              "val": {
+                "rmse": 4.0181,
+                "mae": 3.2196,
+                "r2": 0.1817
+              },
+              "test": {
+                "rmse": 4.8651,
+                "mae": 3.8716,
+                "r2": 0.1429
+              }
+            },
+            "lightgbm": {
+              "family": "classical_boosting",
+              "val": {
+                "rmse": 3.8818,
+                "mae": 3.122,
+                "r2": 0.2363
+              },
+              "test": {
+                "rmse": 4.7436,
+                "mae": 3.8092,
+                "r2": 0.1852
+              }
+            },
+            "pytorch_lstm": {
+              "family": "deep_learning",
+              "val": {
+                "rmse": 4.1112,
+                "mae": 3.2642,
+                "r2": 0.1434
+              },
+              "test": {
+                "rmse": 5.2686,
+                "mae": 4.1579,
+                "r2": -0.0051
+              }
+            }
+          }
+        },
+        "wind_u": {
+          "unit": "km/h",
+          "task": "regression",
+          "champion_model": "ridge",
+          "champion_family": "classical_linear",
+          "beats_baseline_val": true,
+          "val_rmse_skill_pct": 17.66,
+          "test_rmse_skill_pct": 14.91,
+          "candidates": {
+            "persistence_24h": {
+              "family": "baseline",
+              "val": {
+                "rmse": 8.0844,
+                "mae": 6.2053,
+                "r2": 0.1484
+              },
+              "test": {
+                "rmse": 8.3018,
+                "mae": 6.1924,
+                "r2": 0.0086
+              }
+            },
+            "sarimax": {
+              "family": "statistical",
+              "val": {
+                "rmse": 7.226,
+                "mae": 5.6836,
+                "r2": 0.3196
+              },
+              "test": {
+                "rmse": 7.3772,
+                "mae": 5.6464,
+                "r2": 0.2172
+              }
+            },
+            "ridge": {
+              "family": "classical_linear",
+              "val": {
+                "rmse": 6.6569,
+                "mae": 5.1923,
+                "r2": 0.4226
+              },
+              "test": {
+                "rmse": 7.0637,
+                "mae": 5.6485,
+                "r2": 0.2823
+              }
+            },
+            "random_forest": {
+              "family": "classical_tree",
+              "val": {
+                "rmse": 7.0268,
+                "mae": 5.5267,
+                "r2": 0.3566
+              },
+              "test": {
+                "rmse": 6.7928,
+                "mae": 5.3276,
+                "r2": 0.3363
+              }
+            },
+            "lightgbm": {
+              "family": "classical_boosting",
+              "val": {
+                "rmse": 6.8663,
+                "mae": 5.4595,
+                "r2": 0.3857
+              },
+              "test": {
+                "rmse": 6.729,
+                "mae": 5.2874,
+                "r2": 0.3487
+              }
+            },
+            "pytorch_lstm": {
+              "family": "deep_learning",
+              "val": {
+                "rmse": 7.7582,
+                "mae": 5.9328,
+                "r2": 0.2157
+              },
+              "test": {
+                "rmse": 7.3217,
+                "mae": 5.7895,
+                "r2": 0.2289
+              }
+            }
+          }
+        },
+        "wind_v": {
+          "unit": "km/h",
+          "task": "regression",
+          "champion_model": "lightgbm",
+          "champion_family": "classical_boosting",
+          "beats_baseline_val": true,
+          "val_rmse_skill_pct": 17.13,
+          "test_rmse_skill_pct": 17.62,
+          "candidates": {
+            "persistence_24h": {
+              "family": "baseline",
+              "val": {
+                "rmse": 6.878,
+                "mae": 5.4503,
+                "r2": -0.0878
+              },
+              "test": {
+                "rmse": 8.943,
+                "mae": 6.7996,
+                "r2": -0.3546
+              }
+            },
+            "sarimax": {
+              "family": "statistical",
+              "val": {
+                "rmse": 5.8916,
+                "mae": 4.7543,
+                "r2": 0.2019
+              },
+              "test": {
+                "rmse": 7.4652,
+                "mae": 5.7951,
+                "r2": 0.0561
+              }
+            },
+            "ridge": {
+              "family": "classical_linear",
+              "val": {
+                "rmse": 5.9603,
+                "mae": 4.6509,
+                "r2": 0.1831
+              },
+              "test": {
+                "rmse": 7.4255,
+                "mae": 5.886,
+                "r2": 0.0661
+              }
+            },
+            "random_forest": {
+              "family": "classical_tree",
+              "val": {
+                "rmse": 6.267,
+                "mae": 5.0288,
+                "r2": 0.0969
+              },
+              "test": {
+                "rmse": 7.4422,
+                "mae": 5.8499,
+                "r2": 0.0619
+              }
+            },
+            "lightgbm": {
+              "family": "classical_boosting",
+              "val": {
+                "rmse": 5.6998,
+                "mae": 4.6543,
+                "r2": 0.253
+              },
+              "test": {
+                "rmse": 7.3669,
+                "mae": 5.7175,
+                "r2": 0.0808
+              }
+            },
+            "pytorch_lstm": {
+              "family": "deep_learning",
+              "val": {
+                "rmse": 6.8066,
+                "mae": 5.5348,
+                "r2": -0.0653
+              },
+              "test": {
+                "rmse": 7.8487,
+                "mae": 6.182,
+                "r2": -0.0434
+              }
+            }
+          }
+        }
+      },
+      "wind_direction_circular_mae_deg": 56.64,
+      "mean_val_skill_pct": 17.01
+    }
+  },
+  "registry_decisions": [
+    {
+      "city": "karachi",
+      "model_name": "agentweather_karachi_bundle",
+      "new_mean_val_skill_pct": 13.3,
+      "previous_best_val_skill_pct": 12.9,
+      "promoted": true
+    },
+    {
+      "city": "lahore",
+      "model_name": "agentweather_lahore_bundle",
+      "new_mean_val_skill_pct": 18.15,
+      "previous_best_val_skill_pct": 18.09,
+      "promoted": true
+    },
+    {
+      "city": "london",
+      "model_name": "agentweather_london_bundle",
+      "new_mean_val_skill_pct": 17.01,
+      "previous_best_val_skill_pct": 16.98,
+      "promoted": true
+    }
+  ]
+}
