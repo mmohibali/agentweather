@@ -38,8 +38,9 @@ def run_hourly_ingestion(upsert_tail_hours: int = 48) -> pd.DataFrame:
     all_feat = pd.concat(feat_updates, ignore_index=True)
 
     store = HopsworksStore(settings).connect()
-    store.upsert_raw_observations(all_raw, wait=True)
+    # Upsert weather_features first so live forecasting & retraining always have fresh features
     store.upsert_features(all_feat, wait=True)
+    store.upsert_raw_observations(all_raw, wait=True)
     logger.info("Hourly ingestion complete: %d feature rows upserted across %d cities.", len(all_feat), len(cities))
     return all_feat
 
