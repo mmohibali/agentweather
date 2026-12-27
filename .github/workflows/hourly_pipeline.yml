@@ -2,7 +2,7 @@ name: Hourly — Data Ingest & 4-Agent Forecast
 
 on:
   schedule:
-    - cron: "10 * * * *"
+    - cron: "37 * * * *"
   workflow_dispatch:
 
 permissions:

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import time
 from typing import Any, Sequence
 
 import hopsworks
@@ -9,6 +10,13 @@ import pandas as pd
 from agentweather.config import Settings
 
 logger = logging.getLogger(__name__)
+
+# Disable Apache Hudi's internal column_stats metadata table (MDT) to avoid
+# Hopsworks Serverless HoodieMetadataPayload ArrayIndexOutOfBoundsException on repeated upserts.
+HUDI_SAFE_WRITE_OPTIONS: dict[str, Any] = {
+    "hoodie.metadata.enable": "false",
+    "hoodie.metadata.index.column.stats.enable": "false",
+}
 
 
 def _normalize_for_hopsworks(
@@ -93,18 +101,64 @@ class HopsworksStore:
             time_travel_format="HUDI",
         )
 
+    def _insert_resilient(
+        self,
+        fg: Any,
+        clean: pd.DataFrame,
+        fg_label: str,
+        wait: bool = True,
+        max_attempts: int = 2,
+    ) -> None:
+        """Insert into Hopsworks with Hudi MDT disabled and automatic retry on transient Spark failures."""
+        last_err: Exception | None = None
+        for attempt in range(1, max_attempts + 1):
+            try:
+                fg.insert(clean, wait=wait, write_options=dict(HUDI_SAFE_WRITE_OPTIONS))
+                return
+            except Exception as err:
+                last_err = err
+                if attempt < max_attempts:
+                    logger.warning(
+                        "Insert into '%s' failed on attempt %d/%d (%s); retrying in 15s...",
+                        fg_label,
+                        attempt,
+                        max_attempts,
+                        err,
+                    )
+                    time.sleep(15)
+        assert last_err is not None
+        raise last_err
+
     def upsert_raw_observations(self, df: pd.DataFrame, wait: bool = True) -> None:
         clean = _normalize_for_hopsworks(df, datetime_cols=("timestamp",))
         if "timestamp_epoch" not in clean.columns:
             clean["timestamp_epoch"] = (clean["timestamp"].astype("int64") // 10**9).astype("int64")
-        fg = self._get_or_create_fg(
+
+        fg_v1 = self._get_or_create_fg(
             name=self.RAW_FG,
             primary_key=["city", "timestamp_epoch"],
             event_time="timestamp",
             description="Fused, UTC-aligned, and tiered-imputed hourly weather and AQI observations.",
+            version=1,
         )
-        fg.insert(clean, wait=wait)
-        logger.info("Upserted %d rows into '%s'.", len(clean), self.RAW_FG)
+        try:
+            self._insert_resilient(fg_v1, clean, f"{self.RAW_FG} (v1)", wait=wait, max_attempts=2)
+            logger.info("Upserted %d rows into '%s' (v1).", len(clean), self.RAW_FG)
+        except Exception as err:
+            logger.warning(
+                "Hudi v1 materialization failed for '%s' (%s); failing over to clean v2 Feature Group.",
+                self.RAW_FG,
+                err,
+            )
+            fg_v2 = self._get_or_create_fg(
+                name=self.RAW_FG,
+                primary_key=["city", "timestamp_epoch"],
+                event_time="timestamp",
+                description="v2 fused, UTC-aligned hourly weather and AQI observations (MDT-safe Hudi).",
+                version=2,
+            )
+            self._insert_resilient(fg_v2, clean, f"{self.RAW_FG} (v2)", wait=wait, max_attempts=2)
+            logger.info("Upserted %d rows into '%s' (v2).", len(clean), self.RAW_FG)
 
     def upsert_features(self, df: pd.DataFrame, wait: bool = True) -> None:
         clean = _normalize_for_hopsworks(df, datetime_cols=("timestamp",))
@@ -114,7 +168,7 @@ class HopsworksStore:
             event_time="timestamp",
             description="Leak-free engineered features and 24h shifted targets for Karachi, Lahore, and London.",
         )
-        fg.insert(clean, wait=wait)
+        self._insert_resilient(fg, clean, self.FEATURES_FG, wait=wait, max_attempts=2)
         logger.info("Upserted %d rows into '%s'.", len(clean), self.FEATURES_FG)
 
     def read_features(self, city: str | None = None, version: int = 1) -> pd.DataFrame:
@@ -135,7 +189,7 @@ class HopsworksStore:
             event_time="forecast_made_at",
             description="Immutable ledger of every hourly 24h forecast produced by the Forecast Agent.",
         )
-        fg.insert(clean, wait=wait)
+        self._insert_resilient(fg, clean, self.FORECAST_LEDGER_FG, wait=wait, max_attempts=2)
         logger.info("Logged %d rows into '%s'.", len(clean), self.FORECAST_LEDGER_FG)
 
     def append_agent_call_logs(self, df: pd.DataFrame, wait: bool = True) -> None:
@@ -147,7 +201,7 @@ class HopsworksStore:
             description="v2 audit log of every LLM call (prompt preview, response, latency, status, fallback flag).",
             version=2,
         )
-        fg.insert(clean, wait=wait)
+        self._insert_resilient(fg, clean, f"{self.AGENT_LOGS_FG} (v2)", wait=wait, max_attempts=2)
         logger.info("Logged %d rows into '%s' (v2).", len(clean), self.AGENT_LOGS_FG)
 
     def append_drift_logs(self, df: pd.DataFrame, wait: bool = True) -> None:
@@ -159,7 +213,7 @@ class HopsworksStore:
             description="v2 granular per-metric data drift (PSI) and model drift (RMSE ratio) event log.",
             version=2,
         )
-        fg.insert(clean, wait=wait)
+        self._insert_resilient(fg, clean, f"{self.DRIFT_LOGS_FG} (v2)", wait=wait, max_attempts=2)
         logger.info("Logged %d rows into '%s' (v2).", len(clean), self.DRIFT_LOGS_FG)
 
     def read_table_safe(self, name: str, version: int = 1) -> pd.DataFrame:
