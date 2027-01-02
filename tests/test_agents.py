@@ -373,3 +373,50 @@ def test_report_agent_output_and_prompt_contain_no_ml_jargon(monkeypatch, tmp_pa
         assert not re.search(pattern, outlook, re.IGNORECASE), f"Jargon '{forbidden}' leaked into public weather outlook"
         assert not re.search(pattern, captured["user"], re.IGNORECASE), f"Jargon '{forbidden}' leaked into user prompt"
     assert "elevated fine particulate buildup" in outlook.lower()
+
+
+def test_hopsworks_write_failure_is_isolated_and_snapshot_persists(tmp_path) -> None:
+    """Simulated Hopsworks quota/job outage must not block snapshot JSON or local ledger fallback."""
+    import json
+    from agentweather.agents.graph import persist_agent_outputs
+
+    class FailingStore:
+        def append_forecast_ledger(self, df, wait: bool = True) -> None:
+            raise RuntimeError("Simulated Hopsworks free-tier compute quota exceeded")
+
+        def append_agent_call_logs(self, df, wait: bool = True) -> None:
+            raise RuntimeError("Simulated Hopsworks JobExecutionException")
+
+        def append_drift_logs(self, df, wait: bool = True) -> None:
+            raise RuntimeError("Simulated Hopsworks RemoteDisconnected")
+
+    out_json = tmp_path / "latest_run.json"
+    local_ledger = tmp_path / "local_forecast_ledger.parquet"
+    fake_state = {
+        "run_started_utc": "2027-01-02T12:00:00+00:00",
+        "forecasts": {"lahore": {"display_name": "Lahore"}},
+        "forecast_ledger_rows": [
+            {"forecast_id": "lahore_2027010212", "city": "lahore", "pred_aqi": 210.0}
+        ],
+        "alerts": {},
+        "drift": {},
+        "drift_log_rows": [{"event_id": "ev_1", "city": "lahore", "score": 0.4}],
+        "reports": {"executive_summary_markdown": "ok", "cities": {}},
+        "agent_call_logs": [
+            {"call_id": "c1", "agent_name": "report_agent", "city": "lahore", "status": "ok", "fallback_used": False}
+        ],
+        "any_retrain_recommended": False,
+    }
+
+    persist_agent_outputs(
+        final_state=fake_state,
+        out_path=out_json,
+        store=FailingStore(),  # type: ignore[arg-type]
+        local_ledger_path=local_ledger,
+    )
+
+    assert out_json.exists()
+    assert local_ledger.exists()
+    payload = json.loads(out_json.read_text(encoding="utf-8"))
+    assert payload["hopsworks_fallback_active"] is True
+    assert len(payload["hopsworks_write_warnings"]) == 3
