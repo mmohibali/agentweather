@@ -115,39 +115,83 @@ def build_agent_graph(
     return graph.compile()
 
 
+def _append_local_ledger_cache(ledger_rows: list[dict[str, Any]], local_ledger_path: Path) -> None:
+    """Persist a rolling local forecast ledger parquet so verification survives Hopsworks outages."""
+    if not ledger_rows:
+        return
+    local_ledger_path.parent.mkdir(parents=True, exist_ok=True)
+    new_df = pd.DataFrame(ledger_rows)
+    if local_ledger_path.exists():
+        try:
+            old_df = pd.read_parquet(local_ledger_path)
+            combined = pd.concat([old_df, new_df], ignore_index=True)
+            if "forecast_id" in combined.columns:
+                combined = combined.drop_duplicates(subset=["forecast_id"], keep="last")
+            combined.tail(2000).to_parquet(local_ledger_path, index=False)
+            return
+        except Exception as err:
+            logger.warning("Could not merge existing local ledger cache (%s); overwriting.", err)
+    new_df.to_parquet(local_ledger_path, index=False)
+
+
 def persist_agent_outputs(
     final_state: AgentWeatherState,
     out_path: Path,
     store: HopsworksStore | None = None,
+    *,
+    hopsworks_fallback_active: bool = False,
+    hopsworks_fallback_reason: str | None = None,
+    local_ledger_path: Path | None = None,
 ) -> None:
-    """Save latest agentic snapshot JSON locally and append audit tables to Hopsworks."""
+    """Save latest agentic snapshot JSON locally and append audit tables to Hopsworks with write isolation."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
     call_logs = final_state.get("agent_call_logs", [])
+    ledger_rows = final_state.get("forecast_ledger_rows", [])
+    drift_rows = final_state.get("drift_log_rows", [])
     failed_calls = [c for c in call_logs if c.get("status") != "ok" or c.get("fallback_used")]
+    write_warnings: list[str] = []
+
+    if local_ledger_path is not None and ledger_rows:
+        _append_local_ledger_cache(ledger_rows, local_ledger_path)
+
+    if store is not None:
+        if ledger_rows:
+            try:
+                store.append_forecast_ledger(pd.DataFrame(ledger_rows), wait=True)
+            except Exception as err:
+                msg = f"forecast_ledger write skipped ({err})"
+                logger.warning(msg)
+                write_warnings.append(msg)
+
+        if call_logs:
+            try:
+                store.append_agent_call_logs(pd.DataFrame(call_logs), wait=True)
+            except Exception as err:
+                msg = f"agent_call_logs write skipped ({err})"
+                logger.warning(msg)
+                write_warnings.append(msg)
+
+        if drift_rows:
+            try:
+                store.append_drift_logs(pd.DataFrame(drift_rows), wait=True)
+            except Exception as err:
+                msg = f"drift_logs write skipped ({err})"
+                logger.warning(msg)
+                write_warnings.append(msg)
+
     snapshot = {
         "run_started_utc": final_state.get("run_started_utc"),
         "forecasts": final_state.get("forecasts", {}),
         "alerts": final_state.get("alerts", {}),
         "drift": final_state.get("drift", {}),
-        "drift_events": final_state.get("drift_log_rows", []),
+        "drift_events": drift_rows,
         "reports": final_state.get("reports", {}),
         "agent_call_logs": call_logs,
         "failed_agent_calls": failed_calls,
         "any_retrain_recommended": bool(final_state.get("any_retrain_recommended", False)),
+        "hopsworks_fallback_active": bool(hopsworks_fallback_active or len(write_warnings) == 3),
+        "hopsworks_fallback_reason": hopsworks_fallback_reason,
+        "hopsworks_write_warnings": write_warnings,
     }
     out_path.write_text(json.dumps(snapshot, indent=2), encoding="utf-8")
     logger.info("Saved agentic snapshot to %s", out_path)
-
-    if store is None:
-        return
-
-    ledger_rows = final_state.get("forecast_ledger_rows", [])
-    if ledger_rows:
-        store.append_forecast_ledger(pd.DataFrame(ledger_rows), wait=True)
-
-    if call_logs:
-        store.append_agent_call_logs(pd.DataFrame(call_logs), wait=True)
-
-    drift_rows = final_state.get("drift_log_rows", [])
-    if drift_rows:
-        store.append_drift_logs(pd.DataFrame(drift_rows), wait=True)

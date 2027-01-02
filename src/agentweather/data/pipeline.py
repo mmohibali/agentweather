@@ -37,8 +37,17 @@ def collect_live_city_window(
     except Exception as err:
         logger.error("Open-Meteo live AQ failed for %s: %s", city.key, err)
 
-    owm_rec = fetch_openweather_current(city, settings.openweather_api_key)
-    aqicn_rec = fetch_aqicn_current(city, settings.aqicn_api_key)
+    owm_rec = None
+    try:
+        owm_rec = fetch_openweather_current(city, settings.openweather_api_key)
+    except Exception as err:
+        logger.warning("OpenWeather secondary feed failed for %s (%s); continuing with Open-Meteo.", city.key, err)
+
+    aqicn_rec = None
+    try:
+        aqicn_rec = fetch_aqicn_current(city, settings.aqicn_api_key)
+    except Exception as err:
+        logger.warning("AQICN secondary feed failed for %s (%s); continuing with Open-Meteo.", city.key, err)
 
     fused = fuse_sources(
         weather_df=weather_df,

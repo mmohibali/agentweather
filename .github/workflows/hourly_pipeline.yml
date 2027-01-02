@@ -17,7 +17,7 @@ concurrency:
 jobs:
   hourly-run:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     env:
       HOPSWORKS_HOST: ${{ secrets.HOPSWORKS_HOST }}
       HOPSWORKS_PROJECT_NAME: ${{ secrets.HOPSWORKS_PROJECT_NAME }}
@@ -91,6 +91,15 @@ jobs:
           cache: "pip"
           cache-dependency-path: requirements-pipeline.txt
 
+      - name: Restore rolling Hopsworks-down fallback cache (models & ledger)
+        if: steps.freshness.outputs.should_run == 'true'
+        uses: actions/cache@v4
+        with:
+          path: artifacts/fallback
+          key: agentweather-fallback-${{ github.run_id }}
+          restore-keys: |
+            agentweather-fallback-
+
       - name: Install pipeline dependencies
         if: steps.freshness.outputs.should_run == 'true'
         run: |
@@ -98,7 +107,7 @@ jobs:
           pip install -r requirements-pipeline.txt
           pip install -e .
 
-      - name: Run stateless hourly multi-source ingestion to Hopsworks
+      - name: Run stateless hourly multi-source ingestion to Hopsworks (with local fallback)
         if: steps.freshness.outputs.should_run == 'true'
         run: python scripts/hourly_ingest.py
 
